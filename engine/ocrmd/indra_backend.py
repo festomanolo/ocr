@@ -276,3 +276,4 @@ def ocr_page_image(
     gray_pil, color_pil, _ = imaging.clean_image(rgb, deskew=False)
     gray_np = np.asarray(gray_pil, dtype=np.uint8)
 
+    ipage = run_indra(
