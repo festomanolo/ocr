@@ -59,7 +59,7 @@ Default output: `~/Documents/ocr/<file name>/` (`.md`, `.ocr.md` when AI ran, `.
 
 ## Implemented
 **Extraction**
-- Text PDFs via PyMuPDF; scanned pages via Tesseract (Sphere pipeline: lighting flatten + deskew, 3-way parallel);
+- Text PDFs via PyMuPDF; scanned pages via Indra ONNX (default) or Tesseract fallback (Sphere pipeline: lighting flatten + deskew, 3-way parallel);
   mixed PDFs per page; images (png/jpg/tiff); Office/HTML/EPUB via MarkItDown (also fallback for broken PDFs).
 - Headings (font-size ranking for text, glyph-height + keyword/ALL-CAPS rules for scans, bold-title tier for Word docs),
   bullets/numbered lists, bold/italic/inline code, hyperlinks, code blocks, tables (text-layer PDFs only),
