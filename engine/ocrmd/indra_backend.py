@@ -495,3 +495,4 @@ def ocr_page_image(
                 (
                     j for j, ob in enumerate(ordered)
                     if (ob.bbox[1] + ob.bbox[3]) / 2 > cy and min(fb.bbox[2], ob.bbox[2]) > max(fb.bbox[0], ob.bbox[0])
+                ),
