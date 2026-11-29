@@ -48,7 +48,7 @@ class Options:
     dpi: int = 300                       # OCR render resolution
     figures: bool = True
     figure_dpi: int = 200
-    workers: int = max(1, min(6, (os.cpu_count() or 2) // 2))   # ≈ physical cores; Tesseract is single-threaded per page
+    workers: int = max(1, min(6, (os.cpu_count() or 2) // 2))   # ≈ physical cores; 1 worker process per core
     auto_dpi: bool = True                # never render a scan at more than ~2x its real resolution
     vision: Optional["visionmod.VisionConfig"] = None   # optional second layer for difficult pages
     page_markers: bool = True
@@ -67,9 +67,49 @@ class Result:
     ocr_pages: int = 0
     low_confidence: List[int] = field(default_factory=list)
     vision_pages: List[int] = field(default_factory=list)
+    ocr_engine_used: str = ""
+
+
+def resolve_ocr_engine(requested: str) -> str:
+    """Resolves 'auto' | 'indra' | 'tesseract' to the concrete OCR backend."""
+    req = (requested or "tesseract").strip().lower()
+    if req == "indra":
+        if not indra_backend.is_available():
+            raise tess.OcrUnavailable("Indra OCR is not installed. Install it with:  pip install indra-ocr")
+        return "indra"
+    if req == "auto":
+        if indra_backend.is_available():
+            return "indra"
+        return "tesseract"
+    return "tesseract"
 
 
 # ── Page classification ─────────────────────────────────────────────────────
+_LATIN_WORD_RE = re.compile(r"\b[A-Za-z]{4,}\b")
+_CONSONANT_RUN_RE = re.compile(r"[bcdfghjklmnpqrstvwxz]{5,}", re.IGNORECASE)
+_VOWELS = set("aeiouyAEIOUY")
+
+
+def _garbled_latin_layer(text: str) -> bool:
+    """Detects broken PDF ToUnicode font maps that emit printable ASCII gibberish (e.g. Caesar-shifted
+    glyph maps or symbol-font ciphers) without false-triggering on Swahili, European languages, or code."""
+    words = _LATIN_WORD_RE.findall(text)
+    if len(words) < 15:
+        return False
+    letters = sum(len(w) for w in words)
+    vowels = sum(1 for w in words for c in w if c in _VOWELS)
+    vowel_ratio = vowels / max(1, letters)
+    consonant_heavy = sum(1 for w in words if _CONSONANT_RUN_RE.search(w)) / len(words)
+    if vowel_ratio >= 0.20 and consonant_heavy <= 0.35:
+        return False
+    sys_dict = layout.Vocab.system_words()
+    if sys_dict:
+        known = sum(1 for w in words if w.lower() in sys_dict) / len(words)
+        if known >= 0.12:
+            return False
+    return True
+
+
 def needs_ocr(page: "fitz.Page", mode: str) -> bool:
     if mode == "force":
         return True
