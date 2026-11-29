@@ -297,3 +297,4 @@ def ocr_page_image(
     if rot:
         page.notes.append(f"rotated {rot}°")
 
+    raw_lines = list(getattr(ipage, "lines", []) or [])
