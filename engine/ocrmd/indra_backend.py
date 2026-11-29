@@ -90,3 +90,4 @@ def availability() -> dict:
     math_ok = False
     try:
         from huggingface_hub import snapshot_download
+        allow, ignore = imodels.download_patterns(math=False)
