@@ -504,6 +504,7 @@ def block_items(page: Page, block: Block, styler: Styler) -> List[Item]:
             level = styler.bold_level
         if not level and block.heading and len(lines) <= 3 and len(text.split()) <= 16 \
                 and not text.endswith((".", ",", ";")):
+            level = 2
         if not level and single and KEYWORD_HEADING_RE.match(text):
             level = 2
         if not level and single and 1 <= len(text.split()) <= 7 and 4 <= len(text) <= 60 \
