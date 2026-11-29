@@ -165,3 +165,4 @@ class _TableHTMLParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.rows: List[List[Tuple[int, int, str]]] = []   # [(colspan, rowspan, text), ...]
         self._in_cell = False
+        self._buf: List[str] = []
