@@ -265,3 +265,4 @@ def ocr_page_image(
     number: int,
     fig_dir: str,
     opts,
+    counters: Dict[str, int],
