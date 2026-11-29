@@ -387,3 +387,4 @@ def ocr_page_image(
                 bx = b.get("bbox") or [0, 0, 0, 0]
                 if bx[0] - 4 <= cx <= bx[2] + 4 and bx[1] - 4 <= cy <= bx[3] + 4:
                     area = max(1.0, (bx[2] - bx[0]) * (bx[3] - bx[1]))
+                    if area < best_dist:
