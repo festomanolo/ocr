@@ -78,3 +78,5 @@ def availability() -> dict:
     if loc is not None:
         has_math = all((loc / f).exists() for f in ("mathcls.onnx", "math_enc.onnx", "math_meta.json"))
         return {
+            "available": True,
+            "version": getattr(indra_ocr, "__version__", ""),
