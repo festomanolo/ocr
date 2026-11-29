@@ -251,3 +251,4 @@ def _geometric_table_rows(lines: Sequence[Line]) -> List[List[str]]:
             row_groups[-1].append(ln)
         else:
             row_groups.append([ln])
+    for rg in row_groups:
