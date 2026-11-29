@@ -47,3 +47,4 @@ def is_available() -> bool:
         return False
     try:
         import indra_ocr  # noqa: F401
+        return True
