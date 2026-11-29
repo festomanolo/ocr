@@ -301,3 +301,5 @@ def ocr_page_image(
     if raw_lines:
         confs = [float(ln.conf) * 100.0 for ln in raw_lines if getattr(ln, "text", "").strip()]
         if confs:
+            page.confidence = sum(confs) / len(confs)
+
