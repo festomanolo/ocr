@@ -379,3 +379,4 @@ def ocr_page_image(
         assigned: Dict[int, List[int]] = {bi: [] for bi in range(len(iblocks))}
         for li in kept_indices:
             ln = raw_lines[li]
+            cx = (ln.box[0] + ln.box[2]) / 2
