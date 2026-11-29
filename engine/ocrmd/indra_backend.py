@@ -85,3 +85,5 @@ def availability() -> dict:
             "model_dir": str(loc),
         }
 
+    model_path = ""
+    base_ok = False
