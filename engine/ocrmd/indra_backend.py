@@ -246,3 +246,4 @@ def _geometric_table_rows(lines: Sequence[Line]) -> List[List[str]]:
     by_y = sorted(lines, key=lambda l: ((l.bbox[1] + l.bbox[3]) / 2, l.bbox[0]))
     row_groups: List[List[Line]] = []
     for ln in by_y:
+        cy = (ln.bbox[1] + ln.bbox[3]) / 2
