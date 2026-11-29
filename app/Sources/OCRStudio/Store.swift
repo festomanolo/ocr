@@ -4,6 +4,8 @@ import UniformTypeIdentifiers
 
 struct ConvertSettings {
     var ocr: OCRMode
+    var ocrEngine: OCREngineChoice
+    var math: Bool
     var languages: String
     var dpi: Int
     var figures: Bool
