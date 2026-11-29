@@ -703,7 +703,13 @@ def convert_image(path: str, out_dir: str, opts: Options, progress: Progress = l
     """A single scanned image (png/jpg/tiff/…) is treated as one scanned page (or N frames for TIFF)."""
     fig_dir = os.path.join(out_dir, "figures")
     os.makedirs(fig_dir, exist_ok=True)
-    lang = tess.resolve_lang(opts.lang)
+    engine_name = resolve_ocr_engine(opts.ocr_engine)
+    indra_model_path: Optional[str] = None
+    if engine_name == "indra":
+        indra_model_path = indra_backend.ensure_models(math=opts.math)
+        lang = "multi+math" if opts.math else "multi"
+    else:
+        lang = tess.resolve_lang(opts.lang)
     img = Image.open(path)
     frames = []
     try:
@@ -714,10 +720,11 @@ def convert_image(path: str, out_dir: str, opts: Options, progress: Progress = l
     except EOFError:
         pass
     progress({"event": "start", "total": len(frames), "pages": list(range(1, len(frames) + 1)),
-              "ocr_pages": list(range(1, len(frames) + 1)), "lang": lang, "workers": 1})
+              "ocr_pages": list(range(1, len(frames) + 1)), "lang": lang, "ocr_engine": engine_name, "workers": 1})
     counters = {"figures": 0, "tables": 0}
     pages = []
-    with tempfile.TemporaryDirectory(prefix="ocrmd-") as tmp:
+    if engine_name == "indra":
+        inproc_threads = max(1, min(8, os.cpu_count() or 4))
         for i, frame in enumerate(frames, start=1):
             progress({"event": "page_start", "page": i})
             pages.append(ocr_page_image(frame, i, fig_dir, tmp, opts, lang, counters))
