@@ -199,3 +199,4 @@ class _TableHTMLParser(HTMLParser):
             self._in_cell = False
             self._buf = []
 
+    def handle_data(self, data: str) -> None:
