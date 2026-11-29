@@ -278,3 +278,4 @@ def ocr_page_image(
 
     ipage = run_indra(
         gray_np,
+        turn=bool(opts.deskew),
