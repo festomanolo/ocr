@@ -105,7 +105,8 @@ Default output: `~/Documents/ocr/<file name>/` (`.md`, `.ocr.md` when AI ran, `.
 
 ## Known limitations
 - Complex scanned tables with merged/spanning borderless cells may misalign in Indra; use `--vision` for hard layouts.
-- Scan heading levels are approximate; text over watermarks/coloured boxes can be garbled (Tesseract limit).
+- Note on model license: `indra-ocr` code is Apache-2.0; downloaded ONNX model weights use Modified OpenRAIL-M (free for personal use, research, and orgs <$5M funding/revenue not competing with Datalab's API).
+- Scan heading levels are approximate; text over heavy watermarks can still lose contrast.
 - 1–3B local LLMs make confident wrong guesses; the guards reduce but cannot remove this. Use 7B+ or OpenRouter.
 - Ollama on this Intel Mac (no GPU) is very slow (~140 s for one page with qwen2.5:3b under load).
 - Title lines of different fonts can merge into one heading; a wrapped phone number may split onto its own line.
