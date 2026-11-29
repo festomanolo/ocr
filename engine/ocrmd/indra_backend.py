@@ -338,3 +338,4 @@ def ocr_page_image(
                     total_w += len(ln.text.split())
             return total_w
 
+        regions = [r for r in regions if words_in(r) <= 40]
