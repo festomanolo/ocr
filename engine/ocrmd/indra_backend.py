@@ -134,3 +134,4 @@ def _get_runner(threads: int = 1, math: bool = True, model_path: Optional[str] =
     key = (max(1, int(threads)), bool(math), resolved)
     with _CACHE_LOCK:
         hit = _RUNNERS.get(key)
+        if hit is not None:
