@@ -67,7 +67,7 @@ struct GeneralSettings: View {
                     ForEach([1, 2, 3], id: \.self) { Text("\($0)").tag($0) }
                 }
             } header: { Text("Speed") } footer: {
-                Text("Each page is read by its own Tesseract process. With AI correction on, two files run together so one reads pages while the other waits for the AI.")
+                Text("Multi-page scans run across parallel single-threaded ONNX worker processes (one per CPU core). With AI correction on, two files run together so one reads pages while the other waits for the AI.")
             }
             Section("Markdown") {
                 Toggle("Extract figures as images", isOn: $figures)
@@ -332,6 +332,14 @@ struct AISettings: View {
 
 struct EngineSettings: View {
     @EnvironmentObject var store: JobStore
+    private var indraLabel: String {
+        guard let indra = store.health?.indra, indra.available else { return "not installed" }
+        let ver = (indra.version?.isEmpty == false) ? "v\(indra.version!)" : "installed"
+        if indra.modelsCached == true {
+            return "\(ver) — ONNX models cached" + (indra.mathCached == true ? " (math ready)" : "")
+        }
+        return "\(ver) — downloads ~114 MB models on first scan"
+    }
     var body: some View {
         Form {
             Section("Components") {
