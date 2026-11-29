@@ -131,3 +131,4 @@ def _get_runner(threads: int = 1, math: bool = True, model_path: Optional[str] =
     if not is_available():
         raise OcrUnavailable("Indra OCR is not installed. Run:  pip install indra-ocr")
     resolved = model_path or ensure_models(math=math)
+    key = (max(1, int(threads)), bool(math), resolved)
