@@ -314,3 +314,4 @@ def ocr_page_image(
         ]
         cand_regions = list(imaging.find_figure_regions(gray_pil, solid_boxes, cell=max(6, opts.dpi // 25)))
 
+        page_area = float(max(1, W * H))
