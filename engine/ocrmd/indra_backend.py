@@ -383,3 +383,5 @@ def ocr_page_image(
             cy = (ln.box[1] + ln.box[3]) / 2
             best_bi = None
             best_dist = float("inf")
+            for bi, b in enumerate(iblocks):
+                bx = b.get("bbox") or [0, 0, 0, 0]
