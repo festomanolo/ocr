@@ -266,3 +266,4 @@ def ocr_page_image(
     fig_dir: str,
     opts,
     counters: Dict[str, int],
+    attach_captions_fn,
