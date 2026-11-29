@@ -346,3 +346,4 @@ def ocr_page_image(
                 Block("figure", tuple(float(v) for v in box), image=f"figures/{name}", alt=f"Figure on page {number}")
             )
 
+        # Short labels inside a figure belong to the diagram, never the prose; keep real captions outside.
