@@ -94,3 +94,4 @@ def availability() -> dict:
         p = Path(snapshot_download(imodels.HF_REPO, revision=imodels.HF_REVISION,
                                    allow_patterns=allow, ignore_patterns=ignore, local_files_only=True))
         if all((p / f).exists() for f in ("det.onnx", "meta.json")):
+            base_ok = True
