@@ -83,8 +83,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cd engine && ../.venv/bin/python -m ocrmd ~/Books/Biology.pdf -o ~/Desktop/out --lang eng+swa
 ```
 
-Useful options: `--ocr auto|force|off`, `--lang eng+swa`, `--dpi 300`, `--pages 1-20,45`,
-`--no-figures`, `--no-tables`, `--no-page-markers`, `--preview`, `--doctor`.
+Useful options: `--ocr auto|force|off`, `--ocr-engine auto|indra|tesseract`, `--math|--no-math`,
+`--lang eng+swa`, `--dpi 300`, `--pages 1-20,45`, `--no-figures`, `--no-tables`, `--no-page-markers`, `--preview`, `--doctor`.
 
 ### The Mac app
 
