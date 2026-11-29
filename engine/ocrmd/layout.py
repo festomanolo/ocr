@@ -350,6 +350,7 @@ def _weighted_median(pairs: Sequence[Tuple[float, int]]) -> float:
 
 # ── Inline text ─────────────────────────────────────────────────────────────
 _ESC = re.compile(r"([\\`*_<>\[\]])")
+# Inline ($...$) and display ($$...$$) LaTeX math emitted by Indra's MathReader: keep unescaped.
 
 
 def esc(text: str) -> str:
