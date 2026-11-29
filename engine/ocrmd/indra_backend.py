@@ -217,3 +217,4 @@ def html_table_to_rows(table_html: str) -> List[List[str]]:
     max_c = 0
     for r_idx, raw_row in enumerate(parser.rows):
         c_idx = 0
+        for colspan, rowspan, text in raw_row:
