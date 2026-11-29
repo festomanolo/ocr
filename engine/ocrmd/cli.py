@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import List
 
-from . import __version__, ai as aimod, layout, tess
+from . import __version__, ai as aimod, indra_backend, layout, tess
 from .pdf import Options, Result, convert_image, convert_pdf
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp", ".gif"}
@@ -195,7 +195,7 @@ def process(path: str, out_root: str, opts: Options, args) -> dict:
                 body, ai_summary = refine_with_ai(res, opts, ai_cfg, args, md_path)
             else:
                 body = layout.assemble(res.pages, page_markers=opts.page_markers)
-            method = "pymupdf+tesseract" if res.ocr_pages else "pymupdf"
+            method = f"pymupdf+{res.ocr_engine_used or 'tesseract'}" if res.ocr_pages else "pymupdf"
         except tess.OcrUnavailable:
             raise
         except Exception as e:                   # damaged PDF → let MarkItDown try
