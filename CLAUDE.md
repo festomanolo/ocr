@@ -20,7 +20,8 @@ Python engine (`engine/ocrmd`) + SwiftUI Mac app (`app/`). Remote: https://githu
 ```
 engine/ocrmd/
   cli.py        entry point (python -m ocrmd), JSON progress events, report.json, preview HTML
-  pdf.py        page pipeline: classify page → text layer (PyMuPDF) or OCR (Tesseract) → Page model;
+  pdf.py        page pipeline: classify page (incl. broken-ToUnicode check) → text layer (PyMuPDF) or OCR
+                (Indra ONNX default via CLI/app, Tesseract fallback) → Page model; multi-process parallel pools
                 parallel text extraction (spawned processes) and parallel OCR (threads); figures; vision hook
   layout.py     Page/Block/Line model, reading order (column detection), headings, lists, tables→Markdown,
                 running header/footer removal, hyphen repair (Vocab + /usr/share/dict), assemble()
