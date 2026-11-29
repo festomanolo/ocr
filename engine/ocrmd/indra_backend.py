@@ -142,3 +142,4 @@ def _get_runner(threads: int = 1, math: bool = True, model_path: Optional[str] =
         ocr = OrtOCR(
             resolved,
             threads=max(1, int(threads)),
+            furniture=True,
