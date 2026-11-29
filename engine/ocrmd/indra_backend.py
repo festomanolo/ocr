@@ -152,3 +152,5 @@ def _get_runner(threads: int = 1, math: bool = True, model_path: Optional[str] =
 
 def run_indra(gray_np: np.ndarray, turn: bool = True, threads: int = 1, math: bool = True,
               model_path: Optional[str] = None):
+    """Runs Indra OCR on an in-memory uint8 grayscale image array and returns indra_ocr.Page."""
+    ocr, lock = _get_runner(threads=threads, math=math, model_path=model_path)
