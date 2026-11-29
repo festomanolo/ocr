@@ -148,3 +148,4 @@ def _get_runner(threads: int = 1, math: bool = True, model_path: Optional[str] =
         pair = (ocr, threading.Lock())
         _RUNNERS[key] = pair
         return pair
+
