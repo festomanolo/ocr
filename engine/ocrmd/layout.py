@@ -352,6 +352,7 @@ def _weighted_median(pairs: Sequence[Tuple[float, int]]) -> float:
 _ESC = re.compile(r"([\\`*_<>\[\]])")
 # Inline ($...$) and display ($$...$$) LaTeX math emitted by Indra's MathReader: keep unescaped.
 # Currency like "$50 and $100" has whitespace before the second "$", so (?<!\s)\$ never matches it.
+_MATH_SPAN_RE = re.compile(r"\$\$[^$]+\$\$|\$[^\s$](?:[^$\n]*?[^\s$])?\$")
 
 
 def esc(text: str) -> str:
