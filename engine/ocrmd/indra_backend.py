@@ -49,3 +49,4 @@ def is_available() -> bool:
         import indra_ocr  # noqa: F401
         return True
     except ImportError:
+        return False
