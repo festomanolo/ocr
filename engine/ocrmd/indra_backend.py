@@ -159,3 +159,5 @@ def run_indra(gray_np: np.ndarray, turn: bool = True, threads: int = 1, math: bo
         return ocr(arr, turn=turn)
 
 
+# ── HTML <table> → Markdown rows ────────────────────────────────────────────
+class _TableHTMLParser(HTMLParser):
