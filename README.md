@@ -2,8 +2,7 @@
 
 Turn PDFs into clean Markdown — text, headings, lists, tables **and figures** — on macOS.
 
-* **Text PDFs** are read straight from their text layer (exact, instant).
-* **Scanned books / photos** are cleaned (uneven lighting flattened, page deskewed) and read with **Tesseract**.
+* **Text PDFs** are read straight from their text layer (exact, instant, with broken-`ToUnicode` detection).
   This is the pipeline from the Scholar's Sphere project, extended to keep layout and pictures.
 * **Mixed PDFs** are handled page by page: only pages without a text layer are OCR'd.
 * **Word, PowerPoint, Excel, HTML, EPUB…** go through [Microsoft MarkItDown](https://github.com/microsoft/markitdown).
