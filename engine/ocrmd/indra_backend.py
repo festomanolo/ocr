@@ -353,3 +353,4 @@ def ocr_page_image(
             cx = (ln.box[0] + ln.box[2]) / 2
             cy = (ln.box[1] + ln.box[3]) / 2
             if any(fb.bbox[0] <= cx <= fb.bbox[2] and fb.bbox[1] <= cy <= fb.bbox[3] for fb in figure_blocks):
+                excluded_lines.add(idx)
