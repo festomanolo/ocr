@@ -149,6 +149,8 @@ def render_dpi(page: "fitz.Page", opts: "Options", engine_name: str = "tesseract
     nd = native_dpi(page)
     if nd is None:
         return target
+    if engine_name == "indra" and nd >= 140:
+        return int(max(144, min(target, round(nd))))
     return int(max(150, min(target, nd * 2)))
 
 
