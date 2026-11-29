@@ -195,3 +195,4 @@ class _TableHTMLParser(HTMLParser):
         if t in ("td", "th") and self._in_cell:
             text = re.sub(r"[ \t]+", " ", "".join(self._buf))
             text = "\n".join(part.strip() for part in text.splitlines()).strip()
+            self.rows[-1].append((self._colspan, self._rowspan, text))
