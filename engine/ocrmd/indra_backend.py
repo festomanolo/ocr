@@ -373,3 +373,4 @@ def ocr_page_image(
     text_blocks: List[Block] = []
     table_blocks: List[Block] = []
     block_seq: Dict[int, int] = {}
+
