@@ -3,3 +3,4 @@ pillow>=10.0
 numpy>=1.24
 markdown>=3.5
 markitdown[docx,pptx,xlsx]>=0.1.0
+indra-ocr>=1.2.0
