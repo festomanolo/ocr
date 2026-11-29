@@ -105,10 +105,10 @@ struct HealthCard: View {
                     Label("The conversion engine needs a one-time setup.", systemImage: "wrench.and.screwdriver")
                     Button("Set Up…") { store.showSetup = true }
                 } else {
-                    Label("Tesseract isn't installed. Text PDFs still work; scanned pages need it.",
+                    Label("No OCR backend installed. Install the engine setup for Indra ONNX or Homebrew Tesseract.",
                           systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
-                    CommandRow(command: "brew install tesseract tesseract-lang")
+                    Button("Set Up…") { store.showSetup = true }
                 }
             }
             .font(.callout)
