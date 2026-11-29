@@ -300,3 +300,4 @@ def ocr_page_image(
     raw_lines = list(getattr(ipage, "lines", []) or [])
     if raw_lines:
         confs = [float(ln.conf) * 100.0 for ln in raw_lines if getattr(ln, "text", "").strip()]
+        if confs:
