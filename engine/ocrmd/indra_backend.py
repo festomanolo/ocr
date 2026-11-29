@@ -26,3 +26,4 @@ from . import imaging, layout
 from .layout import Block, Line, Page, Span
 from .tess import OcrUnavailable
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
