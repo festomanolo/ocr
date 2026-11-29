@@ -503,3 +503,4 @@ def ocr_page_image(
     else:
         page.blocks = layout.order_blocks(text_blocks + table_blocks + figure_blocks, W)
 
+    if opts.vision and vision_pass_fn is not None and opts.vision.wants(page.confidence):
