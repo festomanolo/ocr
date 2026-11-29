@@ -398,3 +398,4 @@ def ocr_page_image(
                     if d < best_dist:
                         best_dist = d
                         best_bi = bi
+            if best_bi is not None:
