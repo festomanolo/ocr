@@ -484,3 +484,5 @@ def ocr_page_image(
 
     attach_captions_fn(figure_blocks, text_blocks, max_gap=H * 0.06)
     counters["figures"] += len(figure_blocks)
+
+    if iblocks:
