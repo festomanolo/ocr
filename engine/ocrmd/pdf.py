@@ -727,12 +727,31 @@ def convert_image(path: str, out_dir: str, opts: Options, progress: Progress = l
         inproc_threads = max(1, min(8, os.cpu_count() or 4))
         for i, frame in enumerate(frames, start=1):
             progress({"event": "page_start", "page": i})
-            pages.append(ocr_page_image(frame, i, fig_dir, tmp, opts, lang, counters))
+            pg = indra_backend.ocr_page_image(
+                frame, i, fig_dir, opts, counters,
+                attach_captions_fn=_attach_captions,
+                vision_pass_fn=_vision_pass,
+                threads=inproc_threads,
+                model_path=indra_model_path,
+            )
+            pages.append(pg)
             progress({"event": "page", "page": i, "kind": "ocr", "done": i, "total": len(frames),
-                      "md": layout.assemble([pages[-1]], page_markers=False),
-                      "figures": [b.image for b in pages[-1].blocks if b.kind == "figure"],
-                      "conf": round(pages[-1].confidence, 1) if pages[-1].confidence is not None else None})
-    res = Result(pages=pages, figures=counters["figures"], ocr_pages=len(pages))
+                      "md": layout.assemble([pg], page_markers=False),
+                      "figures": [b.image for b in pg.blocks if b.kind == "figure"],
+                      "engine": pg.engine,
+                      "conf": round(pg.confidence, 1) if pg.confidence is not None else None})
+    else:
+        with tempfile.TemporaryDirectory(prefix="ocrmd-") as tmp:
+            for i, frame in enumerate(frames, start=1):
+                progress({"event": "page_start", "page": i})
+                pages.append(ocr_page_image(frame, i, fig_dir, tmp, opts, lang, counters))
+                progress({"event": "page", "page": i, "kind": "ocr", "done": i, "total": len(frames),
+                          "md": layout.assemble([pages[-1]], page_markers=False),
+                          "figures": [b.image for b in pages[-1].blocks if b.kind == "figure"],
+                          "conf": round(pages[-1].confidence, 1) if pages[-1].confidence is not None else None})
+    res = Result(pages=pages, figures=counters["figures"], tables=counters["tables"],
+                 ocr_pages=len(pages), ocr_engine_used=engine_name)
     res.removed_running = layout.strip_running(pages)
     res.low_confidence = [p.number for p in pages if p.confidence is not None and p.confidence < 60]
+    res.vision_pages = [p.number for p in pages if p.engine == "vision"]
     return res
