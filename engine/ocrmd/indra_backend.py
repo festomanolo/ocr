@@ -271,3 +271,4 @@ def ocr_page_image(
     threads: int = 1,
     model_path: Optional[str] = None,
 ) -> Page:
+    """Flattens lighting, runs Indra OCR in memory, crops upright colour figures, and builds layout.Page."""
