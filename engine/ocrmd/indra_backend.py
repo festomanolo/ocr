@@ -280,3 +280,4 @@ def ocr_page_image(
         gray_np,
         turn=bool(opts.deskew),
         threads=threads,
+        math=bool(getattr(opts, "math", True)),
