@@ -334,3 +334,4 @@ def ocr_page_image(
                     continue
                 cx = (ln.box[0] + ln.box[2]) / 2
                 cy = (ln.box[1] + ln.box[3]) / 2
+                if box[0] <= cx <= box[2] and box[1] <= cy <= box[3]:
