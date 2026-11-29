@@ -498,3 +498,5 @@ def ocr_page_image(
                 ),
                 len(ordered),
             )
+            ordered.insert(at, fb)
+        page.blocks = ordered
