@@ -41,3 +41,4 @@ _CACHE_LOCK = threading.Lock()
 _RUNNERS: Dict[Tuple[int, bool, str], Tuple[object, threading.Lock]] = {}
 
 
+def is_available() -> bool:
