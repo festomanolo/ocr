@@ -339,3 +339,4 @@ def ocr_page_image(
             return total_w
 
         regions = [r for r in regions if words_in(r) <= 40]
+        for n_fig, box in enumerate(regions, start=1):
