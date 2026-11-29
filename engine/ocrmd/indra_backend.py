@@ -322,3 +322,5 @@ def ocr_page_image(
                     ix0, iy0 = max(0, int(bx[0])), max(0, int(bx[1]))
                     ix1, iy1 = min(W, int(bx[2])), min(H, int(bx[3]))
                     area = (ix1 - ix0) * (iy1 - iy0)
+                    if (ix1 - ix0) >= W * 0.08 and (iy1 - iy0) >= H * 0.05 and 0.008 * page_area <= area <= 0.65 * page_area:
+                        cand_regions.append((ix0, iy0, ix1, iy1))
