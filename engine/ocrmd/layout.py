@@ -364,6 +364,7 @@ def esc(text: str) -> str:
         if m.start() > pos:
             out.append(_ESC.sub(r"\\\1", text[pos:m.start()]))
         out.append(m.group(0))
+        pos = m.end()
     return _ESC.sub(r"\\\1", text)
 
 
