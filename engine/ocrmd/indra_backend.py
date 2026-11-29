@@ -269,3 +269,4 @@ def ocr_page_image(
     attach_captions_fn,
     vision_pass_fn=None,
     threads: int = 1,
+    model_path: Optional[str] = None,
