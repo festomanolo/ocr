@@ -236,3 +236,4 @@ def html_table_to_rows(table_html: str) -> List[List[str]]:
         if any(row):
             out.append(row)
     return out
+
