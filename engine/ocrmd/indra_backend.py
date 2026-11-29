@@ -420,3 +420,4 @@ def ocr_page_image(
                     max(1.0, float(raw_lines[i].box[3] - raw_lines[i].box[1])),
                 )
                 for i in line_ids
+            ]
