@@ -115,3 +115,4 @@ def availability() -> dict:
 
 def ensure_models(math: bool = True) -> str:
     """Resolves (and on first run downloads) the Indra ONNX model directory once in the parent process
+    so parallel worker processes load from disk without racing to download."""
