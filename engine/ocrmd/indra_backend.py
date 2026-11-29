@@ -3,3 +3,5 @@
 Combines OCR Studio's strengths with Indra's neural pipeline:
   * Sphere uneven-lighting flatten (imaging.clean_image) fixes Indra's weakness on shadowed/phone scans.
   * Indra's orient.onnx (0/90/180/270° + vertical CJK) + coarse-to-fine ±45° deskew straightens pages.
+  * In-memory grayscale NumPy array goes straight into OrtOCR (zero PNG disk writes, zero subprocess spawn).
+  * OrderNet layout classes + tsr_rel/tsr_split/tsr_refine reconstruct scanned tables into Markdown pipe tables,
