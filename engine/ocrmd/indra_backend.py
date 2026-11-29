@@ -281,3 +281,5 @@ def ocr_page_image(
         turn=bool(opts.deskew),
         threads=threads,
         math=bool(getattr(opts, "math", True)),
+        model_path=model_path,
+    )
