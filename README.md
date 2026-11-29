@@ -112,5 +112,7 @@ scripts/        build_app.sh · make_icon.py · benchmark_ocr.py
 
 * Tesseract accuracy depends on scan quality; 300 dpi is the sweet spot, 400 for small print.
 * Tables are only reconstructed for PDFs with a text layer.
+* Benchmark (`scripts/benchmark_ocr.py`): Indra ONNX is ~1.3–2.2× faster than Tesseract on scanned fixtures with equal word accuracy (≈0.66 vs ground truth).
+* Scans are rendered at their native DPI (when ≥140) rather than upscaled.
 * Tests simulate Tesseract with the original text layer, so CI needs no Tesseract install.
   Real-world OCR quality should be spot-checked on your own books.
