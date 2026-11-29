@@ -172,3 +172,4 @@ class _TableHTMLParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
         t = tag.lower()
         if t == "tr":
+            self.rows.append([])
