@@ -4,6 +4,8 @@ import UniformTypeIdentifiers
 
 struct ConvertSettings {
     var ocr: OCRMode
+    var ocrEngine: OCREngineChoice
+    var math: Bool
     var languages: String
     var dpi: Int
     var figures: Bool
@@ -68,6 +70,8 @@ struct ConvertSettings {
         let path = d.string(forKey: "outputPath") ?? ""
         return ConvertSettings(
             ocr: OCRMode(rawValue: d.string(forKey: "ocrMode") ?? "") ?? .auto,
+            ocrEngine: OCREngineChoice(rawValue: d.string(forKey: "ocrEngine") ?? "") ?? .auto,
+            math: d.object(forKey: "ocrMath") as? Bool ?? true,
             languages: d.string(forKey: "languages") ?? "eng",
             dpi: d.object(forKey: "dpi") as? Int ?? 300,
             figures: d.object(forKey: "figures") as? Bool ?? true,
@@ -96,7 +100,9 @@ struct ConvertSettings {
     }
 
     var arguments: [String] {
-        var a = ["--json", "--preview", "--ocr", ocr.rawValue, "--lang", languages, "--dpi", String(dpi)]
+        var a = ["--json", "--preview", "--ocr", ocr.rawValue, "--ocr-engine", ocrEngine.rawValue,
+                 "--lang", languages, "--dpi", String(dpi)]
+        if !math { a.append("--no-math") }
         if !figures { a.append("--no-figures") }
         if !tables { a.append("--no-tables") }
         if !pageMarkers { a.append("--no-page-markers") }
@@ -326,6 +332,7 @@ final class JobStore: ObservableObject {
         case "start":
             update(id) {
                 $0.total = ev.total ?? 0; $0.ocrPages = ev.ocrPageCount ?? 0; $0.lang = ev.lang ?? ""
+                $0.ocrEngine = ev.ocrEngine ?? ""
                 $0.workers = ev.workers ?? 0
                 $0.pages = ev.pages ?? []
                 $0.pageState = Dictionary(uniqueKeysWithValues: $0.pages.map { ($0, PageState.pending) })
@@ -338,8 +345,8 @@ final class JobStore: ObservableObject {
                 $0.done = ev.done ?? $0.done; $0.total = ev.total ?? $0.total
                 if let p = ev.page {
                     $0.pageState[p] = .done
-                    $0.results[p] = PageResult(markdown: ev.md ?? "", kind: ev.kind ?? "text",
-                                               confidence: ev.conf, figures: ev.figures ?? [])
+                    $0.results[p] = PageResult(vision: ev.engine == "vision", markdown: ev.md ?? "",
+                                               kind: ev.kind ?? "text", confidence: ev.conf, figures: ev.figures ?? [])
                 }
             }
         case "ai_start":

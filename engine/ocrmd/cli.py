@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import List
 
-from . import __version__, ai as aimod, layout, tess
+from . import __version__, ai as aimod, indra_backend, layout, tess
 from .pdf import Options, Result, convert_image, convert_pdf
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp", ".gif"}
@@ -195,7 +195,7 @@ def process(path: str, out_root: str, opts: Options, args) -> dict:
                 body, ai_summary = refine_with_ai(res, opts, ai_cfg, args, md_path)
             else:
                 body = layout.assemble(res.pages, page_markers=opts.page_markers)
-            method = "pymupdf+tesseract" if res.ocr_pages else "pymupdf"
+            method = f"pymupdf+{res.ocr_engine_used or 'tesseract'}" if res.ocr_pages else "pymupdf"
         except tess.OcrUnavailable:
             raise
         except Exception as e:                   # damaged PDF → let MarkItDown try
@@ -208,7 +208,7 @@ def process(path: str, out_root: str, opts: Options, args) -> dict:
             body, ai_summary = refine_with_ai(res, opts, ai_cfg, args, md_path)
         else:
             body = layout.assemble(res.pages, page_markers=opts.page_markers)
-        method = "tesseract"
+        method = res.ocr_engine_used or "tesseract"
     else:
         emit(args, {"event": "start", "total": 1, "pages": [1], "ocr_pages": [], "lang": ""})
         body, method = convert_with_markitdown(path), "markitdown"
@@ -243,6 +243,10 @@ def main(argv=None) -> int:
     ap.add_argument("-o", "--out", default="ocr-output", help="Output folder (default ./ocr-output)")
     ap.add_argument("--ocr", choices=["auto", "force", "off"], default="auto",
                     help="auto = OCR only pages without a text layer (default)")
+    ap.add_argument("--ocr-engine", choices=["auto", "indra", "tesseract"], default="auto",
+                    help="OCR backend for scanned pages: auto = Indra ONNX when installed, else Tesseract (default)")
+    ap.add_argument("--math", action=argparse.BooleanOptionalAction, default=True,
+                    help="Recognize formulas as inline/display LaTeX ($...$) when using Indra (default: on)")
     ap.add_argument("--lang", default="eng", help="Tesseract languages, e.g. eng+swa")
     ap.add_argument("--dpi", type=int, default=300, help="OCR render resolution")
     ap.add_argument("--workers", type=int, default=Options().workers)
@@ -286,7 +290,12 @@ def main(argv=None) -> int:
 
     if args.doctor or args.list_langs:
         exe = tess.find_tesseract()
-        info = {"version": __version__, "tesseract": exe, "languages": tess.installed_languages()}
+        info = {
+            "version": __version__,
+            "indra": indra_backend.availability(),
+            "tesseract": exe,
+            "languages": tess.installed_languages(),
+        }
         try:
             import markitdown  # noqa: F401
             info["markitdown"] = True
@@ -313,7 +322,8 @@ def main(argv=None) -> int:
             provider=args.vision, base_url=args.vision_url, api_key=os.environ.get("OCRMD_VISION_KEY", ""),
             model=args.vision_model or (DEFAULT_OLLAMA_MODEL if args.vision == "ollama" else DEFAULT_SERVER_MODEL),
             mode=args.vision_mode, min_conf=args.vision_min_conf, workers=max(1, args.vision_workers))
-    opts = Options(ocr=args.ocr, lang=args.lang, dpi=args.dpi, figures=not args.no_figures,
+    opts = Options(ocr=args.ocr, ocr_engine=args.ocr_engine, math=args.math,
+                   lang=args.lang, dpi=args.dpi, figures=not args.no_figures,
                    tables=not args.no_tables, deskew=not args.no_deskew, workers=args.workers,
                    auto_dpi=not args.no_auto_dpi, vision=vision_cfg,
                    page_markers=not args.no_page_markers,

@@ -25,7 +25,7 @@ except ImportError:  # pragma: no cover
 import numpy as np
 from PIL import Image
 
-from . import imaging, layout, tess, vision as visionmod
+from . import imaging, indra_backend, layout, tess, vision as visionmod
 from .layout import Block, Line, Page, Span
 
 MIN_PAGE_CHARS = 25                      # fewer non-space chars than this → scanned page (Sphere rule)
@@ -42,11 +42,13 @@ Progress = Callable[[dict], None]
 @dataclass
 class Options:
     ocr: str = "auto"                    # auto | force | off
+    ocr_engine: str = "tesseract"        # tesseract | indra | auto (CLI & app pass "auto" → prefers indra)
+    math: bool = True                    # inline/display LaTeX math recognition (Indra backend)
     lang: str = "eng"
     dpi: int = 300                       # OCR render resolution
     figures: bool = True
     figure_dpi: int = 200
-    workers: int = max(1, min(6, (os.cpu_count() or 2) // 2))   # ≈ physical cores; Tesseract is single-threaded per page
+    workers: int = max(1, min(6, (os.cpu_count() or 2) // 2))   # ≈ physical cores; 1 worker process per core
     auto_dpi: bool = True                # never render a scan at more than ~2x its real resolution
     vision: Optional["visionmod.VisionConfig"] = None   # optional second layer for difficult pages
     page_markers: bool = True
@@ -65,9 +67,49 @@ class Result:
     ocr_pages: int = 0
     low_confidence: List[int] = field(default_factory=list)
     vision_pages: List[int] = field(default_factory=list)
+    ocr_engine_used: str = ""
+
+
+def resolve_ocr_engine(requested: str) -> str:
+    """Resolves 'auto' | 'indra' | 'tesseract' to the concrete OCR backend."""
+    req = (requested or "tesseract").strip().lower()
+    if req == "indra":
+        if not indra_backend.is_available():
+            raise tess.OcrUnavailable("Indra OCR is not installed. Install it with:  pip install indra-ocr")
+        return "indra"
+    if req == "auto":
+        if indra_backend.is_available():
+            return "indra"
+        return "tesseract"
+    return "tesseract"
 
 
 # ── Page classification ─────────────────────────────────────────────────────
+_LATIN_WORD_RE = re.compile(r"\b[A-Za-z]{4,}\b")
+_CONSONANT_RUN_RE = re.compile(r"[bcdfghjklmnpqrstvwxz]{5,}", re.IGNORECASE)
+_VOWELS = set("aeiouyAEIOUY")
+
+
+def _garbled_latin_layer(text: str) -> bool:
+    """Detects broken PDF ToUnicode font maps that emit printable ASCII gibberish (e.g. Caesar-shifted
+    glyph maps or symbol-font ciphers) without false-triggering on Swahili, European languages, or code."""
+    words = _LATIN_WORD_RE.findall(text)
+    if len(words) < 15:
+        return False
+    letters = sum(len(w) for w in words)
+    vowels = sum(1 for w in words for c in w if c in _VOWELS)
+    vowel_ratio = vowels / max(1, letters)
+    consonant_heavy = sum(1 for w in words if _CONSONANT_RUN_RE.search(w)) / len(words)
+    if vowel_ratio >= 0.20 and consonant_heavy <= 0.35:
+        return False
+    sys_dict = layout.Vocab.system_words()
+    if sys_dict:
+        known = sum(1 for w in words if w.lower() in sys_dict) / len(words)
+        if known >= 0.12:
+            return False
+    return True
+
+
 def needs_ocr(page: "fitz.Page", mode: str) -> bool:
     if mode == "force":
         return True
@@ -78,7 +120,9 @@ def needs_ocr(page: "fitz.Page", mode: str) -> bool:
     if len(stripped) < MIN_PAGE_CHARS:
         return True
     bad = sum(1 for c in stripped if c == "�" or (ord(c) < 32) or 0xE000 <= ord(c) <= 0xF8FF)
-    return bad / len(stripped) > 0.3     # garbled / private-use glyph text layer
+    if bad / len(stripped) > 0.3:        # garbled / private-use glyph text layer
+        return True
+    return _garbled_latin_layer(text)
 
 
 def native_dpi(page: "fitz.Page") -> Optional[float]:
@@ -93,15 +137,20 @@ def native_dpi(page: "fitz.Page") -> Optional[float]:
     return best
 
 
-def render_dpi(page: "fitz.Page", opts: "Options") -> int:
-    """Upscaling a 90 dpi scan to 300 dpi adds pixels but no information, and Tesseract's time
-    grows with pixel count — so cap the render at ~2x the scan's real resolution."""
+def render_dpi(page: "fitz.Page", opts: "Options", engine_name: str = "tesseract") -> int:
+    """Upscaling a 90 dpi scan to 300 dpi adds pixels but no information, and OCR time grows with pixel
+    count — so cap the render at ~2x the scan's real resolution. Indra's ONNX detector was trained at
+    200 dpi (det_long_side ≤ 2048 px), so 220 dpi gives identical text accuracy at ~2x render/clean speed
+    unless the user explicitly asked for >300 dpi (small print) or --no-auto-dpi."""
+    target = opts.dpi
+    if opts.auto_dpi and engine_name == "indra" and opts.dpi <= 300:
+        target = min(opts.dpi, 220)
     if not opts.auto_dpi:
-        return opts.dpi
+        return target
     nd = native_dpi(page)
     if nd is None:
-        return opts.dpi
-    return int(max(150, min(opts.dpi, nd * 2)))
+        return target
+    return int(max(150, min(target, nd * 2)))
 
 
 def _full_page_image(page: "fitz.Page") -> bool:
@@ -418,8 +467,9 @@ def _vision_pass(page: Page, gray: Image.Image, figures: List[Block], cfg: "visi
 
 
 # ── Whole document ──────────────────────────────────────────────────────────
-# ── parallel text-layer extraction (separate processes: table finding is CPU-bound Python) ──
+# ── parallel worker pools (separate processes: rendering, table finding & ONNX inference run GIL-free) ──
 _WORKER_DOC = None
+_WORKER_INDRA_PATH: Optional[str] = None
 
 
 def _pool_init(path: str) -> None:
@@ -433,6 +483,48 @@ def _pool_extract(n: int, fig_dir: str, opts: "Options"):
     counters = {"figures": 0, "tables": 0}
     pg = extract_text_page(_WORKER_DOC[n - 1], n, fig_dir, opts, counters)
     return n, pg, counters
+
+
+def _ocr_pool_init(path: str, model_path: str, math_on: bool) -> None:
+    """Initializes one single-threaded Indra ONNX worker process with its own open PDF handle."""
+    global _WORKER_DOC, _WORKER_INDRA_PATH
+    import sys
+    sys.stdout = sys.stderr
+    try:
+        import cv2
+        cv2.setNumThreads(1)
+    except Exception:
+        pass
+    _WORKER_DOC = fitz.open(path)
+    _WORKER_INDRA_PATH = model_path
+    indra_backend._get_runner(threads=1, math=math_on, model_path=model_path)
+
+
+def _ocr_pool_work(n: int, fig_dir: str, opts: "Options"):
+    """Renders, cleans, runs Indra ONNX OCR, and crops colour figures for one page inside a worker process."""
+    dpi = render_dpi(_WORKER_DOC[n - 1], opts, engine_name="indra")
+    pix = _WORKER_DOC[n - 1].get_pixmap(dpi=dpi, alpha=False)
+    rgb = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+    counters = {"figures": 0, "tables": 0}
+    if imaging.is_blank(rgb):
+        pg = Page(n, rgb.width, rgb.height, "ocr", notes=["blank"], engine="indra")
+    else:
+        pg = indra_backend.ocr_page_image(
+            rgb, n, fig_dir, replace_dpi(opts, dpi), counters,
+            attach_captions_fn=_attach_captions,
+            vision_pass_fn=None,
+            threads=1,
+            model_path=_WORKER_INDRA_PATH,
+        )
+    return n, pg, counters
+
+
+def _max_ram_workers(per_worker_bytes: int = 1_500_000_000) -> int:
+    try:
+        ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+        return max(1, int(ram // per_worker_bytes))
+    except (AttributeError, ValueError, OSError):
+        return 8
 
 
 def replace_dpi(opts: Options, dpi: int) -> Options:
@@ -452,12 +544,22 @@ def convert_pdf(path: str, out_dir: str, opts: Options, progress: Progress = lam
     kinds = {n: ("ocr" if needs_ocr(doc[n - 1], opts.ocr) else "text") for n in wanted}
     ocr_list = [n for n in wanted if kinds[n] == "ocr"]
     lang = opts.lang
+    engine_name = ""
+    indra_model_path: Optional[str] = None
     if ocr_list:
-        lang = tess.resolve_lang(opts.lang)          # raises OcrUnavailable with install hint
+        engine_name = resolve_ocr_engine(opts.ocr_engine)
+        if engine_name == "indra":
+            indra_model_path = indra_backend.ensure_models(math=opts.math)
+            lang = "multi+math" if opts.math else "multi"
+        else:
+            lang = tess.resolve_lang(opts.lang)          # raises OcrUnavailable with install hint
 
+    active_workers = min(opts.workers, max(1, len(ocr_list)), _max_ram_workers()) if engine_name == "indra" \
+        else min(opts.workers, max(1, len(ocr_list)))
     progress({"event": "start", "total": len(wanted), "pages": wanted, "ocr_pages": ocr_list,
-              "lang": lang if ocr_list else "", "workers": min(opts.workers, max(1, len(ocr_list)))})
-    result = Result()
+              "lang": lang if ocr_list else "", "ocr_engine": engine_name,
+              "workers": active_workers})
+    result = Result(ocr_engine_used=engine_name)
     counters = {"figures": 0, "tables": 0}
     pages: Dict[int, Page] = {}
     lock = threading.Lock()
@@ -502,27 +604,88 @@ def convert_pdf(path: str, out_dir: str, opts: Options, progress: Progress = lam
         extract_sequentially(text_list)
 
     if ocr_list:
-        render_lock = threading.Lock()               # PyMuPDF documents are not thread-safe
-        with tempfile.TemporaryDirectory(prefix="ocrmd-") as tmp:
-            def work(n: int) -> Page:
-                with lock:
+        if engine_name == "indra":
+            use_proc_pool = len(ocr_list) >= 3 and active_workers > 1 and opts.vision is None
+            if use_proc_pool:
+                import multiprocessing
+                from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+                try:
+                    todo_iter = iter(ocr_list)
+                    in_flight = {}
+                    with ProcessPoolExecutor(
+                        max_workers=active_workers,
+                        mp_context=multiprocessing.get_context("spawn"),
+                        initializer=_ocr_pool_init,
+                        initargs=(path, indra_model_path, opts.math),
+                    ) as ex:
+                        for _ in range(active_workers):
+                            nxt = next(todo_iter, None)
+                            if nxt is None:
+                                break
+                            progress({"event": "page_start", "page": nxt})
+                            in_flight[ex.submit(_ocr_pool_work, nxt, fig_dir, opts)] = nxt
+                        while in_flight:
+                            finished_set, _ = wait(in_flight.keys(), return_when=FIRST_COMPLETED)
+                            for fut in finished_set:
+                                in_flight.pop(fut, None)
+                                n, pg, c = fut.result()
+                                pages[n] = pg
+                                counters["figures"] += c["figures"]
+                                counters["tables"] += c["tables"]
+                                tick(n, "ocr", pg)
+                                nxt = next(todo_iter, None)
+                                if nxt is not None:
+                                    progress({"event": "page_start", "page": nxt})
+                                    in_flight[ex.submit(_ocr_pool_work, nxt, fig_dir, opts)] = nxt
+                except Exception as e:
+                    progress({"event": "warning", "message": f"Parallel Indra pool unavailable ({type(e).__name__}); continuing in one process."})
+
+            remaining_indra = [n for n in ocr_list if n not in pages]
+            if remaining_indra:
+                # Few pages (1-2) or vision pass enabled: run in-process with multi-threaded ONNX.
+                inproc_threads = max(1, min(8, os.cpu_count() or 4))
+                for n in remaining_indra:
                     progress({"event": "page_start", "page": n})
-                with render_lock:
-                    dpi = render_dpi(doc[n - 1], opts)
+                    dpi = render_dpi(doc[n - 1], opts, engine_name="indra")
                     pix = doc[n - 1].get_pixmap(dpi=dpi, alpha=False)
                     rgb = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
-                local = {"figures": 0, "tables": 0}
-                if imaging.is_blank(rgb):                  # nothing to read: skip the slow part
-                    pg = Page(n, rgb.width, rgb.height, "ocr", notes=["blank"])
-                else:
-                    pg = ocr_page_image(rgb, n, fig_dir, tmp, replace_dpi(opts, dpi), lang, local)
-                with lock:
+                    local = {"figures": 0, "tables": 0}
+                    if imaging.is_blank(rgb):
+                        pg = Page(n, rgb.width, rgb.height, "ocr", notes=["blank"], engine="indra")
+                    else:
+                        pg = indra_backend.ocr_page_image(
+                            rgb, n, fig_dir, replace_dpi(opts, dpi), local,
+                            attach_captions_fn=_attach_captions,
+                            vision_pass_fn=_vision_pass,
+                            threads=inproc_threads,
+                            model_path=indra_model_path,
+                        )
                     counters["figures"] += local["figures"]
-                tick(n, "ocr", pg)
-                return pg
-            with ThreadPoolExecutor(max_workers=max(1, opts.workers)) as pool:
-                for n, pg in zip(ocr_list, pool.map(work, ocr_list)):
+                    counters["tables"] += local["tables"]
                     pages[n] = pg
+                    tick(n, "ocr", pg)
+        else:
+            render_lock = threading.Lock()               # PyMuPDF documents are not thread-safe
+            with tempfile.TemporaryDirectory(prefix="ocrmd-") as tmp:
+                def work(n: int) -> Page:
+                    with lock:
+                        progress({"event": "page_start", "page": n})
+                    with render_lock:
+                        dpi = render_dpi(doc[n - 1], opts, engine_name="tesseract")
+                        pix = doc[n - 1].get_pixmap(dpi=dpi, alpha=False)
+                        rgb = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+                    local = {"figures": 0, "tables": 0}
+                    if imaging.is_blank(rgb):                  # nothing to read: skip the slow part
+                        pg = Page(n, rgb.width, rgb.height, "ocr", notes=["blank"])
+                    else:
+                        pg = ocr_page_image(rgb, n, fig_dir, tmp, replace_dpi(opts, dpi), lang, local)
+                    with lock:
+                        counters["figures"] += local["figures"]
+                    tick(n, "ocr", pg)
+                    return pg
+                with ThreadPoolExecutor(max_workers=max(1, opts.workers)) as pool:
+                    for n, pg in zip(ocr_list, pool.map(work, ocr_list)):
+                        pages[n] = pg
 
     ordered = [pages[n] for n in wanted]
     result.pages = ordered
@@ -537,10 +700,16 @@ def convert_pdf(path: str, out_dir: str, opts: Options, progress: Progress = lam
 
 
 def convert_image(path: str, out_dir: str, opts: Options, progress: Progress = lambda e: None) -> Result:
-    """A single scanned image (png/jpg/tiff/…) is treated as one scanned page."""
+    """A single scanned image (png/jpg/tiff/…) is treated as one scanned page (or N frames for TIFF)."""
     fig_dir = os.path.join(out_dir, "figures")
     os.makedirs(fig_dir, exist_ok=True)
-    lang = tess.resolve_lang(opts.lang)
+    engine_name = resolve_ocr_engine(opts.ocr_engine)
+    indra_model_path: Optional[str] = None
+    if engine_name == "indra":
+        indra_model_path = indra_backend.ensure_models(math=opts.math)
+        lang = "multi+math" if opts.math else "multi"
+    else:
+        lang = tess.resolve_lang(opts.lang)
     img = Image.open(path)
     frames = []
     try:
@@ -551,18 +720,38 @@ def convert_image(path: str, out_dir: str, opts: Options, progress: Progress = l
     except EOFError:
         pass
     progress({"event": "start", "total": len(frames), "pages": list(range(1, len(frames) + 1)),
-              "ocr_pages": list(range(1, len(frames) + 1)), "lang": lang, "workers": 1})
+              "ocr_pages": list(range(1, len(frames) + 1)), "lang": lang, "ocr_engine": engine_name, "workers": 1})
     counters = {"figures": 0, "tables": 0}
     pages = []
-    with tempfile.TemporaryDirectory(prefix="ocrmd-") as tmp:
+    if engine_name == "indra":
+        inproc_threads = max(1, min(8, os.cpu_count() or 4))
         for i, frame in enumerate(frames, start=1):
             progress({"event": "page_start", "page": i})
-            pages.append(ocr_page_image(frame, i, fig_dir, tmp, opts, lang, counters))
+            pg = indra_backend.ocr_page_image(
+                frame, i, fig_dir, opts, counters,
+                attach_captions_fn=_attach_captions,
+                vision_pass_fn=_vision_pass,
+                threads=inproc_threads,
+                model_path=indra_model_path,
+            )
+            pages.append(pg)
             progress({"event": "page", "page": i, "kind": "ocr", "done": i, "total": len(frames),
-                      "md": layout.assemble([pages[-1]], page_markers=False),
-                      "figures": [b.image for b in pages[-1].blocks if b.kind == "figure"],
-                      "conf": round(pages[-1].confidence, 1) if pages[-1].confidence is not None else None})
-    res = Result(pages=pages, figures=counters["figures"], ocr_pages=len(pages))
+                      "md": layout.assemble([pg], page_markers=False),
+                      "figures": [b.image for b in pg.blocks if b.kind == "figure"],
+                      "engine": pg.engine,
+                      "conf": round(pg.confidence, 1) if pg.confidence is not None else None})
+    else:
+        with tempfile.TemporaryDirectory(prefix="ocrmd-") as tmp:
+            for i, frame in enumerate(frames, start=1):
+                progress({"event": "page_start", "page": i})
+                pages.append(ocr_page_image(frame, i, fig_dir, tmp, opts, lang, counters))
+                progress({"event": "page", "page": i, "kind": "ocr", "done": i, "total": len(frames),
+                          "md": layout.assemble([pages[-1]], page_markers=False),
+                          "figures": [b.image for b in pages[-1].blocks if b.kind == "figure"],
+                          "conf": round(pages[-1].confidence, 1) if pages[-1].confidence is not None else None})
+    res = Result(pages=pages, figures=counters["figures"], tables=counters["tables"],
+                 ocr_pages=len(pages), ocr_engine_used=engine_name)
     res.removed_running = layout.strip_running(pages)
     res.low_confidence = [p.number for p in pages if p.confidence is not None and p.confidence < 60]
+    res.vision_pages = [p.number for p in pages if p.engine == "vision"]
     return res

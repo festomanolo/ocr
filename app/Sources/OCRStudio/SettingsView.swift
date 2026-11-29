@@ -20,6 +20,8 @@ struct SettingsView: View {
 struct GeneralSettings: View {
     @EnvironmentObject var store: JobStore
     @AppStorage("ocrMode") private var ocrMode = OCRMode.auto.rawValue
+    @AppStorage("ocrEngine") private var ocrEngine = OCREngineChoice.auto.rawValue
+    @AppStorage("ocrMath") private var ocrMath = true
     @AppStorage("languages") private var languages = "eng"
     @AppStorage("dpi") private var dpi = 300
     @AppStorage("figures") private var figures = true
@@ -34,6 +36,9 @@ struct GeneralSettings: View {
     var body: some View {
         Form {
             Section("Recognition") {
+                Picker("OCR engine", selection: $ocrEngine) {
+                    ForEach(OCREngineChoice.allCases) { Text($0.title).tag($0.rawValue) }
+                }
                 Picker("Run OCR on", selection: $ocrMode) {
                     ForEach(OCRMode.allCases) { Text($0.title).tag($0.rawValue) }
                 }
@@ -43,8 +48,14 @@ struct GeneralSettings: View {
                     Text("400 dpi — small print").tag(400)
                 }
                 Toggle("Match each scan's real resolution (faster)", isOn: $autoDPI)
-                Toggle("Straighten tilted pages and even out lighting", isOn: $deskew)
-                languagePicker
+                Toggle("Straighten tilted/rotated pages and even out lighting", isOn: $deskew)
+                if ocrEngine != OCREngineChoice.tesseract.rawValue {
+                    Toggle("Recognize math formulas as LaTeX ($...$)", isOn: $ocrMath)
+                    Text("Indra ONNX automatically detects 80+ languages (English, Swahili, European, CJK, Arabic, Indic…), sideways pages, scanned tables, and handwriting.")
+                        .font(.caption).foregroundStyle(.secondary)
+                } else {
+                    languagePicker
+                }
             }
             Section {
                 Picker("Pages at once", selection: $workers) {
@@ -56,7 +67,7 @@ struct GeneralSettings: View {
                     ForEach([1, 2, 3], id: \.self) { Text("\($0)").tag($0) }
                 }
             } header: { Text("Speed") } footer: {
-                Text("Each page is read by its own Tesseract process. With AI correction on, two files run together so one reads pages while the other waits for the AI.")
+                Text("Multi-page scans run across parallel single-threaded ONNX worker processes (one per CPU core). With AI correction on, two files run together so one reads pages while the other waits for the AI.")
             }
             Section("Markdown") {
                 Toggle("Extract figures as images", isOn: $figures)
@@ -321,11 +332,20 @@ struct AISettings: View {
 
 struct EngineSettings: View {
     @EnvironmentObject var store: JobStore
+    private var indraLabel: String {
+        guard let indra = store.health?.indra, indra.available else { return "not installed" }
+        let ver = (indra.version?.isEmpty == false) ? "v\(indra.version!)" : "installed"
+        if indra.modelsCached == true {
+            return "\(ver) — ONNX models cached" + (indra.mathCached == true ? " (math ready)" : "")
+        }
+        return "\(ver) — downloads ~114 MB models on first scan"
+    }
     var body: some View {
         Form {
             Section("Components") {
+                LabeledContent("Indra ONNX", value: indraLabel)
                 LabeledContent("Tesseract", value: store.health?.tesseract ?? "not found")
-                LabeledContent("Languages", value: (store.health?.languages ?? []).filter { $0 != "osd" }.joined(separator: ", "))
+                LabeledContent("Tesseract languages", value: (store.health?.languages ?? []).filter { $0 != "osd" }.joined(separator: ", "))
                 LabeledContent("MarkItDown", value: store.health?.markitdown == true ? "installed" : "not installed")
                 Button("Set Up…") { store.showSetup = true }
             }

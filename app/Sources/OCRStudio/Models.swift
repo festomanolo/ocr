@@ -93,6 +93,7 @@ struct Job: Identifiable, Equatable {
     var total = 0
     var ocrPages = 0
     var lang = ""
+    var ocrEngine = ""
     var report: Report?
     var log: [String] = []
     /// "1-20, 45" — empty means every page.
@@ -146,9 +147,36 @@ enum OCRMode: String, CaseIterable, Identifiable {
     }
 }
 
+enum OCREngineChoice: String, CaseIterable, Identifiable {
+    case auto, indra, tesseract
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .auto: return "Automatic — Indra ONNX (Recommended)"
+        case .indra: return "Indra ONNX (Fast · Tables · Math · 80+ langs)"
+        case .tesseract: return "Tesseract (Classic)"
+        }
+    }
+}
+
+struct IndraHealth: Decodable, Equatable {
+    var available: Bool
+    var version: String?
+    var modelsCached: Bool?
+    var mathCached: Bool?
+    var modelDir: String?
+    enum CodingKeys: String, CodingKey {
+        case available, version
+        case modelsCached = "models_cached"
+        case mathCached = "math_cached"
+        case modelDir = "model_dir"
+    }
+}
+
 /// What `python -m ocrmd --doctor` reports.
 struct Health: Decodable, Equatable {
     var version: String?
+    var indra: IndraHealth?
     var tesseract: String?
     var languages: [String]
     var markitdown: Bool
@@ -178,10 +206,12 @@ struct EngineEvent: Decodable {
     var model: String?
     var provider: String?
     var engine: String?
+    var ocrEngine: String?
 
     enum CodingKeys: String, CodingKey {
         case event, page, kind, done, total, message, code, lang, pages, md, figures, conf, workers
         case status, reason, changed, kept, model, provider, engine
+        case ocrEngine = "ocr_engine"
         case outDir = "out_dir"
         case ocrPages = "ocr_pages"
     }
@@ -207,6 +237,7 @@ struct EngineEvent: Decodable {
         changed = try? c.decode(Double.self, forKey: .changed)
         kept = try? c.decode(Int.self, forKey: .kept)
         engine = try? c.decode(String.self, forKey: .engine)
+        ocrEngine = try? c.decode(String.self, forKey: .ocrEngine)
         model = try? c.decode(String.self, forKey: .model)
         provider = try? c.decode(String.self, forKey: .provider)
         // "start" sends the list of scanned pages, "done" sends a count.
