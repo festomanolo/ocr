@@ -341,3 +341,4 @@ def ocr_page_image(
         regions = [r for r in regions if words_in(r) <= 40]
         for n_fig, box in enumerate(regions, start=1):
             name = f"p{number:04d}_f{n_fig}.jpg"
+            imaging.crop(color_pil, box).save(os.path.join(fig_dir, name), quality=88)
