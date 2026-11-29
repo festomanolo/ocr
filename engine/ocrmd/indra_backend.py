@@ -283,3 +283,4 @@ def ocr_page_image(
         math=bool(getattr(opts, "math", True)),
         model_path=model_path,
     )
+
