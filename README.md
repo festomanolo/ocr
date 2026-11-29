@@ -3,8 +3,8 @@
 Turn PDFs into clean Markdown — text, headings, lists, tables **and figures** — on macOS.
 
 * **Text PDFs** are read straight from their text layer (exact, instant, with broken-`ToUnicode` detection).
-  This is the pipeline from the Scholar's Sphere project, extended to keep layout and pictures.
-* **Mixed PDFs** are handled page by page: only pages without a text layer are OCR'd.
+* **Scanned books / photos** are cleaned (uneven lighting flattened) and read with **Indra OCR** (`datalab-to/indra` on ONNX Runtime — 80+ languages, sideways/tilted pages up to 360°/45°, scanned tables → Markdown, and inline `$...$` LaTeX math), with **Tesseract** available as a classic fallback.
+* **Mixed PDFs** are handled page by page: only pages without a valid text layer are OCR'd.
 * **Word, PowerPoint, Excel, HTML, EPUB…** go through [Microsoft MarkItDown](https://github.com/microsoft/markitdown).
 * A native **SwiftUI app** (drag & drop, queue, page ranges, live per-page progress with streaming output, rendered preview, figure gallery) drives the engine.
 * **Optional AI correction**: a local **Ollama** model or **OpenRouter** repairs OCR mistakes page by page, using the neighbouring pages as context.
