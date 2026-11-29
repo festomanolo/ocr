@@ -259,3 +259,4 @@ def _geometric_table_rows(lines: Sequence[Line]) -> List[List[str]]:
     return [[l.text for l in rg] + [""] * (cols - len(rg)) for rg in row_groups]
 
 
+# ── Page conversion (PIL RGB → layout.Page) ─────────────────────────────────
