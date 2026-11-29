@@ -25,7 +25,7 @@ except ImportError:  # pragma: no cover
 import numpy as np
 from PIL import Image
 
-from . import imaging, layout, tess, vision as visionmod
+from . import imaging, indra_backend, layout, tess, vision as visionmod
 from .layout import Block, Line, Page, Span
 
 MIN_PAGE_CHARS = 25                      # fewer non-space chars than this → scanned page (Sphere rule)
@@ -42,6 +42,8 @@ Progress = Callable[[dict], None]
 @dataclass
 class Options:
     ocr: str = "auto"                    # auto | force | off
+    ocr_engine: str = "tesseract"        # tesseract | indra | auto (CLI & app pass "auto" → prefers indra)
+    math: bool = True                    # inline/display LaTeX math recognition (Indra backend)
     lang: str = "eng"
     dpi: int = 300                       # OCR render resolution
     figures: bool = True
