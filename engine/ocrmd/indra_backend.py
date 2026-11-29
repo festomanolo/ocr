@@ -361,3 +361,4 @@ def ocr_page_image(
 
     kept_indices = [
         idx for idx, ln in enumerate(raw_lines)
+        if idx not in excluded_lines
