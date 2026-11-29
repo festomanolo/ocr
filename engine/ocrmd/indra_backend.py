@@ -374,3 +374,4 @@ def ocr_page_image(
     table_blocks: List[Block] = []
     block_seq: Dict[int, int] = {}
 
+    if iblocks and kept_indices:
