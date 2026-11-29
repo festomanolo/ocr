@@ -466,3 +466,4 @@ def ocr_page_image(
     elif kept_indices:
         # Fallback if order.onnx was absent: group consecutive lines by vertical spacing.
         cur_lines: List[Line] = []
+        for i in kept_indices:
