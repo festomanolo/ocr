@@ -78,6 +78,7 @@ class Block:
     image: str = ""                 # figure path relative to the markdown file
     caption: str = ""
     alt: str = ""
+    heading: bool = False           # layout-model Section-Header hint (e.g. from Indra OrderNet)
 
     @property
     def text(self) -> str:
@@ -349,10 +350,24 @@ def _weighted_median(pairs: Sequence[Tuple[float, int]]) -> float:
 
 # ── Inline text ─────────────────────────────────────────────────────────────
 _ESC = re.compile(r"([\\`*_<>\[\]])")
+# Inline ($...$) and display ($$...$$) LaTeX math emitted by Indra's MathReader: keep unescaped.
+# Currency like "$50 and $100" has whitespace before the second "$", so (?<!\s)\$ never matches it.
+_MATH_SPAN_RE = re.compile(r"\$\$[^$]+\$\$|\$[^\s$](?:[^$\n]*?[^\s$])?\$")
 
 
 def esc(text: str) -> str:
-    return _ESC.sub(r"\\\1", text)
+    if "$" not in text:
+        return _ESC.sub(r"\\\1", text)
+    out: List[str] = []
+    pos = 0
+    for m in _MATH_SPAN_RE.finditer(text):
+        if m.start() > pos:
+            out.append(_ESC.sub(r"\\\1", text[pos:m.start()]))
+        out.append(m.group(0))
+        pos = m.end()
+    if pos < len(text):
+        out.append(_ESC.sub(r"\\\1", text[pos:]))
+    return "".join(out)
 
 
 def fmt_spans(spans: Sequence[Span]) -> str:
@@ -487,6 +502,9 @@ def block_items(page: Page, block: Block, styler: Styler) -> List[Item]:
         if not level and line.all_bold and not text.endswith((".", ",", ";", ":")) \
                 and ((single and len(text.split()) <= 10) or idx in bold_title_lines):
             level = styler.bold_level
+        if not level and block.heading and len(lines) <= 3 and len(text.split()) <= 16 \
+                and not text.endswith((".", ",", ";")):
+            level = 2
         if not level and single and KEYWORD_HEADING_RE.match(text):
             level = 2
         if not level and single and 1 <= len(text.split()) <= 7 and 4 <= len(text) <= 60 \
