@@ -8,7 +8,7 @@ Turn PDFs into clean Markdown — text, headings, lists, tables **and figures** 
 * **Word, PowerPoint, Excel, HTML, EPUB…** go through [Microsoft MarkItDown](https://github.com/microsoft/markitdown).
 * A native **SwiftUI app** (drag & drop, queue, page ranges, live per-page progress with streaming output, rendered preview, figure gallery) drives the engine.
 * **Optional AI correction**: a local **Ollama** model or **OpenRouter** repairs OCR mistakes page by page, using the neighbouring pages as context.
-* **Parallel everywhere**: pages are OCR'd in parallel Tesseract processes, text-layer pages are extracted in parallel worker processes, AI corrections run several pages at once, and two files can overlap (one reading while the other waits for the AI).
+* **Parallel everywhere**: scanned pages run across persistent single-threaded **Indra ONNX worker processes** (one per CPU core, zero disk I/O), text-layer pages extract in parallel worker processes, AI corrections run several pages at once, and two files can overlap (one reading while the other waits for the AI).
 
 ## What ends up in the Markdown
 
