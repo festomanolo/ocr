@@ -450,3 +450,5 @@ def ocr_page_image(
                     table_blocks.append(blk_obj)
                     counters["tables"] += 1
                     continue
+
+            # Display math block: if every line in the block is a standalone $...$ formula, emit $$...$$.
