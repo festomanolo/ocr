@@ -2,3 +2,4 @@
 
 Combines OCR Studio's strengths with Indra's neural pipeline:
   * Sphere uneven-lighting flatten (imaging.clean_image) fixes Indra's weakness on shadowed/phone scans.
+  * Indra's orient.onnx (0/90/180/270° + vertical CJK) + coarse-to-fine ±45° deskew straightens pages.
