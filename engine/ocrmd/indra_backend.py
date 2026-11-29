@@ -15,3 +15,4 @@ import html
 import os
 import re
 import threading
+from html.parser import HTMLParser
