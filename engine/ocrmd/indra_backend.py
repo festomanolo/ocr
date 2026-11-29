@@ -418,3 +418,4 @@ def ocr_page_image(
                     [Span(raw_lines[i].text.strip())],
                     tuple(float(v) for v in raw_lines[i].box[:4]),
                     max(1.0, float(raw_lines[i].box[3] - raw_lines[i].box[1])),
+                )
