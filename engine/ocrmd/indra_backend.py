@@ -320,3 +320,4 @@ def ocr_page_image(
                 bx = b.get("bbox") or []
                 if len(bx) >= 4:
                     ix0, iy0 = max(0, int(bx[0])), max(0, int(bx[1]))
+                    ix1, iy1 = min(W, int(bx[2])), min(H, int(bx[3]))
