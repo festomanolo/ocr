@@ -155,3 +155,4 @@ def run_indra(gray_np: np.ndarray, turn: bool = True, threads: int = 1, math: bo
     """Runs Indra OCR on an in-memory uint8 grayscale image array and returns indra_ocr.Page."""
     ocr, lock = _get_runner(threads=threads, math=math, model_path=model_path)
     arr = np.ascontiguousarray(gray_np, dtype=np.uint8)
+    with lock:
