@@ -136,3 +136,4 @@ def _get_runner(threads: int = 1, math: bool = True, model_path: Optional[str] =
         hit = _RUNNERS.get(key)
         if hit is not None:
             return hit
+        from indra_ocr.pipeline import OrtOCR
