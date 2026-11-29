@@ -212,3 +212,4 @@ def html_table_to_rows(table_html: str) -> List[List[str]]:
     if not parser.rows:
         return []
 
+    grid: Dict[Tuple[int, int], str] = {}
