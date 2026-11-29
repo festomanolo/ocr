@@ -10,3 +10,5 @@ Combines OCR Studio's strengths with Indra's neural pipeline:
 """
 
 from __future__ import annotations
+
+import html
