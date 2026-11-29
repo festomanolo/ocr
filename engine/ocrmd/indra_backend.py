@@ -487,3 +487,4 @@ def ocr_page_image(
 
     if iblocks:
         # Preserve OrderNet's neural reading order (handles multi-column, sidebars, and RTL columns),
+        # then slot cropped colour figures right above the first horizontally overlapping block below them.
