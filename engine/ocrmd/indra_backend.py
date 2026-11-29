@@ -76,3 +76,4 @@ def availability() -> dict:
 
     loc = local_model_dir()
     if loc is not None:
+        has_math = all((loc / f).exists() for f in ("mathcls.onnx", "math_enc.onnx", "math_meta.json"))
