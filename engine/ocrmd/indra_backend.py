@@ -408,3 +408,4 @@ def ocr_page_image(
             raw_table_html = ""
             if is_table_label and table_cursor < len(html_tables):
                 raw_table_html = html_tables[table_cursor]
+                table_cursor += 1
