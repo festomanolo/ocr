@@ -396,3 +396,5 @@ def ocr_page_image(
                     bx = b.get("bbox") or [0, 0, 0, 0]
                     d = abs(cy - (bx[1] + bx[3]) / 2) + 0.25 * abs(cx - (bx[0] + bx[2]) / 2)
                     if d < best_dist:
+                        best_dist = d
+                        best_bi = bi
