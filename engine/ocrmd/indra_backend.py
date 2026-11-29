@@ -191,3 +191,4 @@ class _TableHTMLParser(HTMLParser):
             self._buf.append("\n")
 
     def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
