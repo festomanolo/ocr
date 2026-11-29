@@ -363,6 +363,7 @@ def esc(text: str) -> str:
     for m in _MATH_SPAN_RE.finditer(text):
         if m.start() > pos:
             out.append(_ESC.sub(r"\\\1", text[pos:m.start()]))
+        out.append(m.group(0))
     return _ESC.sub(r"\\\1", text)
 
 
