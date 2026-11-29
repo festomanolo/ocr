@@ -469,6 +469,7 @@ def _vision_pass(page: Page, gray: Image.Image, figures: List[Block], cfg: "visi
 # ── Whole document ──────────────────────────────────────────────────────────
 # ── parallel worker pools (separate processes: rendering, table finding & ONNX inference run GIL-free) ──
 _WORKER_DOC = None
+_WORKER_INDRA_PATH: Optional[str] = None
 
 
 def _pool_init(path: str) -> None:
@@ -482,6 +483,48 @@ def _pool_extract(n: int, fig_dir: str, opts: "Options"):
     counters = {"figures": 0, "tables": 0}
     pg = extract_text_page(_WORKER_DOC[n - 1], n, fig_dir, opts, counters)
     return n, pg, counters
+
+
+def _ocr_pool_init(path: str, model_path: str, math_on: bool) -> None:
+    """Initializes one single-threaded Indra ONNX worker process with its own open PDF handle."""
+    global _WORKER_DOC, _WORKER_INDRA_PATH
+    import sys
+    sys.stdout = sys.stderr
+    try:
+        import cv2
+        cv2.setNumThreads(1)
+    except Exception:
+        pass
+    _WORKER_DOC = fitz.open(path)
+    _WORKER_INDRA_PATH = model_path
+    indra_backend._get_runner(threads=1, math=math_on, model_path=model_path)
+
+
+def _ocr_pool_work(n: int, fig_dir: str, opts: "Options"):
+    """Renders, cleans, runs Indra ONNX OCR, and crops colour figures for one page inside a worker process."""
+    dpi = render_dpi(_WORKER_DOC[n - 1], opts, engine_name="indra")
+    pix = _WORKER_DOC[n - 1].get_pixmap(dpi=dpi, alpha=False)
+    rgb = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+    counters = {"figures": 0, "tables": 0}
+    if imaging.is_blank(rgb):
+        pg = Page(n, rgb.width, rgb.height, "ocr", notes=["blank"], engine="indra")
+    else:
+        pg = indra_backend.ocr_page_image(
+            rgb, n, fig_dir, replace_dpi(opts, dpi), counters,
+            attach_captions_fn=_attach_captions,
+            vision_pass_fn=None,
+            threads=1,
+            model_path=_WORKER_INDRA_PATH,
+        )
+    return n, pg, counters
+
+
+def _max_ram_workers(per_worker_bytes: int = 1_500_000_000) -> int:
+    try:
+        ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+        return max(1, int(ram // per_worker_bytes))
+    except (AttributeError, ValueError, OSError):
+        return 8
 
 
 def replace_dpi(opts: Options, dpi: int) -> Options:
