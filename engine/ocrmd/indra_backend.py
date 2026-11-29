@@ -173,3 +173,5 @@ class _TableHTMLParser(HTMLParser):
         t = tag.lower()
         if t == "tr":
             self.rows.append([])
+        elif t in ("td", "th"):
+            if not self.rows:
