@@ -20,6 +20,8 @@ struct SettingsView: View {
 struct GeneralSettings: View {
     @EnvironmentObject var store: JobStore
     @AppStorage("ocrMode") private var ocrMode = OCRMode.auto.rawValue
+    @AppStorage("ocrEngine") private var ocrEngine = OCREngineChoice.auto.rawValue
+    @AppStorage("ocrMath") private var ocrMath = true
     @AppStorage("languages") private var languages = "eng"
     @AppStorage("dpi") private var dpi = 300
     @AppStorage("figures") private var figures = true
