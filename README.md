@@ -19,7 +19,8 @@ Turn PDFs into clean Markdown — text, headings, lists, tables **and figures** 
 | Bold / italic | ✅ | – |
 | Bullet and numbered lists | ✅ | ✅ |
 | Tables → Markdown pipe tables | ✅ | ✅ (Indra ONNX `OrderNet` + `tsr_rel`) |
-| Multi-column reading order | ✅ | ✅ |
+| Inline & display LaTeX math (`$...$` / `$$...$$`) | – | ✅ (Indra ONNX `--math`, on by default) |
+| Multi-column & 90°/180°/270° sideways pages | ✅ | ✅ |
 | Figures: embedded images and vector diagrams → `figures/*.png`, with captions | ✅ | ✅ cut from the cleaned colour page (`.jpg`) |
 | Running headers / footers and page numbers removed | ✅ | ✅ |
 | OCR confidence per page, low-confidence warning | – | ✅ |
