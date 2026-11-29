@@ -193,3 +193,5 @@ class _TableHTMLParser(HTMLParser):
     def handle_endtag(self, tag: str) -> None:
         t = tag.lower()
         if t in ("td", "th") and self._in_cell:
+            text = re.sub(r"[ \t]+", " ", "".join(self._buf))
+            text = "\n".join(part.strip() for part in text.splitlines()).strip()
