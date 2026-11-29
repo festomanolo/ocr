@@ -272,3 +272,4 @@ def ocr_page_image(
     model_path: Optional[str] = None,
 ) -> Page:
     """Flattens lighting, runs Indra OCR in memory, crops upright colour figures, and builds layout.Page."""
+    # 1. Flatten uneven lighting/shadows (Sphere pipeline), leaving rotation + fine deskew to Indra.
