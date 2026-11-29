@@ -208,7 +208,7 @@ def process(path: str, out_root: str, opts: Options, args) -> dict:
             body, ai_summary = refine_with_ai(res, opts, ai_cfg, args, md_path)
         else:
             body = layout.assemble(res.pages, page_markers=opts.page_markers)
-        method = "tesseract"
+        method = res.ocr_engine_used or "tesseract"
     else:
         emit(args, {"event": "start", "total": 1, "pages": [1], "ocr_pages": [], "lang": ""})
         body, method = convert_with_markitdown(path), "markitdown"
@@ -243,6 +243,10 @@ def main(argv=None) -> int:
     ap.add_argument("-o", "--out", default="ocr-output", help="Output folder (default ./ocr-output)")
     ap.add_argument("--ocr", choices=["auto", "force", "off"], default="auto",
                     help="auto = OCR only pages without a text layer (default)")
+    ap.add_argument("--ocr-engine", choices=["auto", "indra", "tesseract"], default="auto",
+                    help="OCR backend for scanned pages: auto = Indra ONNX when installed, else Tesseract (default)")
+    ap.add_argument("--math", action=argparse.BooleanOptionalAction, default=True,
+                    help="Recognize formulas as inline/display LaTeX ($...$) when using Indra (default: on)")
     ap.add_argument("--lang", default="eng", help="Tesseract languages, e.g. eng+swa")
     ap.add_argument("--dpi", type=int, default=300, help="OCR render resolution")
     ap.add_argument("--workers", type=int, default=Options().workers)
