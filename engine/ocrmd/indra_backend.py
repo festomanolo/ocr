@@ -290,3 +290,4 @@ def ocr_page_image(
     k = (rot // 90) % 4 if rot % 90 == 0 else 0
     if k:
         gray_pil = Image.fromarray(np.ascontiguousarray(np.rot90(gray_np, -k)))
+        color_pil = Image.fromarray(np.ascontiguousarray(np.rot90(np.asarray(color_pil), -k)))
