@@ -168,3 +168,4 @@ class _TableHTMLParser(HTMLParser):
         self._buf: List[str] = []
         self._colspan = 1
         self._rowspan = 1
+
