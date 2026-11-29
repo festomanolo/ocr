@@ -123,3 +123,4 @@ def ensure_models(math: bool = True) -> str:
     try:
         return str(model_dir(loc, math=math))
     except ModelError as e:
+        raise OcrUnavailable(str(e)) from e
