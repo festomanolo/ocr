@@ -211,6 +211,7 @@ struct EngineEvent: Decodable {
     enum CodingKeys: String, CodingKey {
         case event, page, kind, done, total, message, code, lang, pages, md, figures, conf, workers
         case status, reason, changed, kept, model, provider, engine
+        case ocrEngine = "ocr_engine"
         case outDir = "out_dir"
         case ocrPages = "ocr_pages"
     }
@@ -236,6 +237,7 @@ struct EngineEvent: Decodable {
         changed = try? c.decode(Double.self, forKey: .changed)
         kept = try? c.decode(Int.self, forKey: .kept)
         engine = try? c.decode(String.self, forKey: .engine)
+        ocrEngine = try? c.decode(String.self, forKey: .ocrEngine)
         model = try? c.decode(String.self, forKey: .model)
         provider = try? c.decode(String.self, forKey: .provider)
         // "start" sends the list of scanned pages, "done" sends a count.
