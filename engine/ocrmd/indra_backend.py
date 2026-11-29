@@ -137,3 +137,4 @@ def _get_runner(threads: int = 1, math: bool = True, model_path: Optional[str] =
         if hit is not None:
             return hit
         from indra_ocr.pipeline import OrtOCR
+        # furniture=True keeps Page-Header / Page-Footer in blocks with explicit labels so we can
