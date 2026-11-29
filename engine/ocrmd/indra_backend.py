@@ -222,3 +222,4 @@ def html_table_to_rows(table_html: str) -> List[List[str]]:
                 c_idx += 1
             for dr in range(rowspan):
                 for dc in range(colspan):
+                    rr, cc = r_idx + dr, c_idx + dc
