@@ -232,3 +232,4 @@ def html_table_to_rows(table_html: str) -> List[List[str]]:
         return []
     out: List[List[str]] = []
     for r in range(max_r):
+        row = [html.unescape(grid.get((r, c), "")).strip() for c in range(max_c)]
