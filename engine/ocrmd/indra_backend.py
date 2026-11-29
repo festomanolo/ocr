@@ -476,3 +476,4 @@ def ocr_page_image(
                 text_blocks.append(Block("text", bbox, lines=cur_lines))
                 cur_lines = [l_obj]
             else:
+                cur_lines.append(l_obj)
