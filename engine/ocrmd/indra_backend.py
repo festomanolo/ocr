@@ -501,3 +501,4 @@ def ocr_page_image(
             ordered.insert(at, fb)
         page.blocks = ordered
     else:
+        page.blocks = layout.order_blocks(text_blocks + table_blocks + figure_blocks, W)
