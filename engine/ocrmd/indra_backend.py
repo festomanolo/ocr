@@ -118,3 +118,5 @@ def ensure_models(math: bool = True) -> str:
     so parallel worker processes load from disk without racing to download."""
     if not is_available():
         raise OcrUnavailable("Indra OCR is not installed. Run:  pip install indra-ocr")
+    from indra_ocr import ModelError, model_dir
+    loc = local_model_dir()
