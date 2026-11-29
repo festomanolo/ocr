@@ -290,7 +290,12 @@ def main(argv=None) -> int:
 
     if args.doctor or args.list_langs:
         exe = tess.find_tesseract()
-        info = {"version": __version__, "tesseract": exe, "languages": tess.installed_languages()}
+        info = {
+            "version": __version__,
+            "indra": indra_backend.availability(),
+            "tesseract": exe,
+            "languages": tess.installed_languages(),
+        }
         try:
             import markitdown  # noqa: F401
             info["markitdown"] = True
@@ -317,7 +322,8 @@ def main(argv=None) -> int:
             provider=args.vision, base_url=args.vision_url, api_key=os.environ.get("OCRMD_VISION_KEY", ""),
             model=args.vision_model or (DEFAULT_OLLAMA_MODEL if args.vision == "ollama" else DEFAULT_SERVER_MODEL),
             mode=args.vision_mode, min_conf=args.vision_min_conf, workers=max(1, args.vision_workers))
-    opts = Options(ocr=args.ocr, lang=args.lang, dpi=args.dpi, figures=not args.no_figures,
+    opts = Options(ocr=args.ocr, ocr_engine=args.ocr_engine, math=args.math,
+                   lang=args.lang, dpi=args.dpi, figures=not args.no_figures,
                    tables=not args.no_tables, deskew=not args.no_deskew, workers=args.workers,
                    auto_dpi=not args.no_auto_dpi, vision=vision_cfg,
                    page_markers=not args.no_page_markers,
