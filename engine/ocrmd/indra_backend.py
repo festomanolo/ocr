@@ -442,3 +442,4 @@ def ocr_page_image(
                 if max_h < 1.35 * body_h and not _FIG_CAPTION_RE.match(joined_text):
                     continue
 
+            if is_table_label and opts.tables:
