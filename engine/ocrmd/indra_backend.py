@@ -348,3 +348,4 @@ def ocr_page_image(
 
         # Short labels inside a figure belong to the diagram, never the prose; keep real captions outside.
         for idx, ln in enumerate(raw_lines):
+            if _FIG_CAPTION_RE.match(ln.text or ""):
