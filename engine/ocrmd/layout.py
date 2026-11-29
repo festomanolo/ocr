@@ -356,6 +356,7 @@ _MATH_SPAN_RE = re.compile(r"\$\$[^$]+\$\$|\$[^\s$](?:[^$\n]*?[^\s$])?\$")
 
 
 def esc(text: str) -> str:
+    if "$" not in text:
     return _ESC.sub(r"\\\1", text)
 
 
