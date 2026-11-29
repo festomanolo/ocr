@@ -176,6 +176,7 @@ struct IndraHealth: Decodable, Equatable {
 /// What `python -m ocrmd --doctor` reports.
 struct Health: Decodable, Equatable {
     var version: String?
+    var indra: IndraHealth?
     var tesseract: String?
     var languages: [String]
     var markitdown: Bool
@@ -205,6 +206,7 @@ struct EngineEvent: Decodable {
     var model: String?
     var provider: String?
     var engine: String?
+    var ocrEngine: String?
 
     enum CodingKeys: String, CodingKey {
         case event, page, kind, done, total, message, code, lang, pages, md, figures, conf, workers
