@@ -46,3 +46,4 @@ def is_available() -> bool:
     if os.environ.get("OCRMD_INDRA", "1").strip().lower() in ("0", "false", "off", "no"):
         return False
     try:
+        import indra_ocr  # noqa: F401
