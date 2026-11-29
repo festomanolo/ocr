@@ -430,3 +430,5 @@ def ocr_page_image(
                 )
             else:
                 bx = b.get("bbox") or [0, 0, W, 1]
+                bbox = (float(bx[0]), float(bx[1]), float(bx[2]), float(bx[3]))
+
