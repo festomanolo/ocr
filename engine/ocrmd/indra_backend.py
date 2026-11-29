@@ -51,3 +51,5 @@ def is_available() -> bool:
     except ImportError:
         return False
 
+
+def local_model_dir() -> Optional[Path]:
