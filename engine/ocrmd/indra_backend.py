@@ -143,3 +143,4 @@ def _get_runner(threads: int = 1, math: bool = True, model_path: Optional[str] =
             resolved,
             threads=max(1, int(threads)),
             furniture=True,
+            math=bool(math),
