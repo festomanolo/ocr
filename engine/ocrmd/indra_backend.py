@@ -293,3 +293,4 @@ def ocr_page_image(
         color_pil = Image.fromarray(np.ascontiguousarray(np.rot90(np.asarray(color_pil), -k)))
 
     W, H = gray_pil.size
+    page = Page(number, W, H, "ocr", engine="indra")
