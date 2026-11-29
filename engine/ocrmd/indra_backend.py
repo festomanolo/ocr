@@ -414,3 +414,4 @@ def ocr_page_image(
                 continue
 
             lines_obj = [
+                Line(
