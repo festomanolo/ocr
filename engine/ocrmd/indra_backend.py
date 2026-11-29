@@ -141,3 +141,4 @@ def _get_runner(threads: int = 1, math: bool = True, model_path: Optional[str] =
         # preserve page-1 titles while dropping running headers/footers even on 1-2 page scans.
         ocr = OrtOCR(
             resolved,
+            threads=max(1, int(threads)),
