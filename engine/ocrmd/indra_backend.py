@@ -24,3 +24,5 @@ from PIL import Image
 
 from . import imaging, layout
 from .layout import Block, Line, Page, Span
+from .tess import OcrUnavailable
+
