@@ -357,3 +357,4 @@ def ocr_page_image(
 
     # 4. Pair OrderNet blocks with Indra's lines and <table> HTML outputs.
     html_tables = _TABLE_RE.findall(getattr(ipage, "markdown", "") or "")
+    table_cursor = 0
