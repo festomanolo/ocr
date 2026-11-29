@@ -326,3 +326,4 @@ def ocr_page_image(
                         cand_regions.append((ix0, iy0, ix1, iy1))
 
         regions = imaging._merge_overlapping(cand_regions) if cand_regions else []
+
