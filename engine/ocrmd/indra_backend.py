@@ -422,3 +422,4 @@ def ocr_page_image(
                 for i in line_ids
             ]
             if lines_obj:
+                bbox = (
