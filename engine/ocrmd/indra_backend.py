@@ -464,3 +464,5 @@ def ocr_page_image(
                 block_seq[id(blk_obj)] = bi
                 text_blocks.append(blk_obj)
     elif kept_indices:
+        # Fallback if order.onnx was absent: group consecutive lines by vertical spacing.
+        cur_lines: List[Line] = []
