@@ -429,3 +429,4 @@ def ocr_page_image(
                     max(l.bbox[3] for l in lines_obj),
                 )
             else:
+                bx = b.get("bbox") or [0, 0, W, 1]
