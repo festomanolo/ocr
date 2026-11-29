@@ -456,3 +456,4 @@ def ocr_page_image(
                 eq = "\n".join("$$" + l.text.strip()[1:-1] + "$$" for l in lines_obj)
                 blk_obj = Block("raw", bbox, raw=eq)
                 block_seq[id(blk_obj)] = bi
+                text_blocks.append(blk_obj)
