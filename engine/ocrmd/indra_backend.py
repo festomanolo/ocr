@@ -68,3 +68,4 @@ def local_model_dir() -> Optional[Path]:
 
 
 def availability() -> dict:
+    """Fast, offline-safe health report for `python -m ocrmd --doctor` and the SwiftUI Engine tab."""
