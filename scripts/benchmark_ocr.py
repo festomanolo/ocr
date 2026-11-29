@@ -23,3 +23,8 @@ def words(s: str):
 
 
 def main():
+    tmp = tempfile.mkdtemp(prefix="bench_")
+    subprocess.run([sys.executable, os.path.join(ROOT, "tests", "make_fixtures.py"), tmp], check=True)
+    truth = words(" ".join(p.get_text() for p in fitz.open(os.path.join(tmp, "digital.pdf"))))
+    print(f"ground truth: {len(truth)} words\n")
+    print(f"{'file':<18}{'engine':<11}{'workers':>7}{'sec':>8}{'word-sim':>10}")
