@@ -18,7 +18,7 @@ Turn PDFs into clean Markdown — text, headings, lists, tables **and figures** 
 | Paragraphs, de-hyphenation, paragraphs joined across page breaks | ✅ | ✅ |
 | Bold / italic | ✅ | – |
 | Bullet and numbered lists | ✅ | ✅ |
-| Tables → Markdown pipe tables | ✅ | – (text is kept, grid is not rebuilt) |
+| Tables → Markdown pipe tables | ✅ | ✅ (Indra ONNX `OrderNet` + `tsr_rel`) |
 | Multi-column reading order | ✅ | ✅ |
 | Figures: embedded images and vector diagrams → `figures/*.png`, with captions | ✅ | ✅ cut from the cleaned colour page (`.jpg`) |
 | Running headers / footers and page numbers removed | ✅ | ✅ |
