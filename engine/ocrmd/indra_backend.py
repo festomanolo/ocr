@@ -238,3 +238,4 @@ def html_table_to_rows(table_html: str) -> List[List[str]]:
     return out
 
 
+def _geometric_table_rows(lines: Sequence[Line]) -> List[List[str]]:
