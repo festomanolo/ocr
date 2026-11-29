@@ -107,3 +107,4 @@ def availability() -> dict:
     return {
         "available": True,
         "version": getattr(indra_ocr, "__version__", ""),
+        "models_cached": base_ok,
