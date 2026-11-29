@@ -151,3 +151,4 @@ def _get_runner(threads: int = 1, math: bool = True, model_path: Optional[str] =
 
 
 def run_indra(gray_np: np.ndarray, turn: bool = True, threads: int = 1, math: bool = True,
+              model_path: Optional[str] = None):
