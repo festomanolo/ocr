@@ -213,3 +213,5 @@ def html_table_to_rows(table_html: str) -> List[List[str]]:
         return []
 
     grid: Dict[Tuple[int, int], str] = {}
+    max_r = len(parser.rows)
+    max_c = 0
