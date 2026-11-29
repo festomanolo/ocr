@@ -125,3 +125,5 @@ def ensure_models(math: bool = True) -> str:
     except ModelError as e:
         raise OcrUnavailable(str(e)) from e
 
+
+def _get_runner(threads: int = 1, math: bool = True, model_path: Optional[str] = None):
