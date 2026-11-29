@@ -287,3 +287,4 @@ def ocr_page_image(
     # 2. If Indra rotated a sideways/upside-down scan (90/180/270°), rotate gray & colour images to match
     #    so page dimensions, line boxes, and cropped figures are all upright.
     rot = int(getattr(ipage, "rotation", 0) or 0)
+    k = (rot // 90) % 4 if rot % 90 == 0 else 0
