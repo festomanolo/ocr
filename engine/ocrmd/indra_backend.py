@@ -403,3 +403,5 @@ def ocr_page_image(
 
         for bi, b in enumerate(iblocks):
             label = b.get("label", "Text")
+            line_ids = assigned.get(bi, [])
+            is_table_label = label == "Table"
