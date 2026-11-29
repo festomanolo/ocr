@@ -437,3 +437,5 @@ def ocr_page_image(
             # Running furniture: OrderNet explicitly marks Page-Footer and Page-Header even on 1-page scans.
             if label == "Page-Footer" and not _FIG_CAPTION_RE.match(joined_text):
                 continue
+            if label == "Page-Header" and bbox[3] < H * 0.16:
+                max_h = max((l.size for l in lines_obj), default=body_h)
