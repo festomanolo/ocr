@@ -93,6 +93,7 @@ struct Job: Identifiable, Equatable {
     var total = 0
     var ocrPages = 0
     var lang = ""
+    var ocrEngine = ""
     var report: Report?
     var log: [String] = []
     /// "1-20, 45" — empty means every page.
@@ -143,6 +144,32 @@ enum OCRMode: String, CaseIterable, Identifiable {
         case .force: return "Every page"
         case .off: return "Never"
         }
+    }
+}
+
+enum OCREngineChoice: String, CaseIterable, Identifiable {
+    case auto, indra, tesseract
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .auto: return "Automatic — Indra ONNX (Recommended)"
+        case .indra: return "Indra ONNX (Fast · Tables · Math · 80+ langs)"
+        case .tesseract: return "Tesseract (Classic)"
+        }
+    }
+}
+
+struct IndraHealth: Decodable, Equatable {
+    var available: Bool
+    var version: String?
+    var modelsCached: Bool?
+    var mathCached: Bool?
+    var modelDir: String?
+    enum CodingKeys: String, CodingKey {
+        case available, version
+        case modelsCached = "models_cached"
+        case mathCached = "math_cached"
+        case modelDir = "model_dir"
     }
 }
 
