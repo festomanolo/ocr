@@ -449,3 +449,4 @@ def ocr_page_image(
                     block_seq[id(blk_obj)] = bi
                     table_blocks.append(blk_obj)
                     counters["tables"] += 1
+                    continue
