@@ -257,3 +257,4 @@ def _geometric_table_rows(lines: Sequence[Line]) -> List[List[str]]:
     if cols < 2 or len(row_groups) < 2:
         return []
     return [[l.text for l in rg] + [""] * (cols - len(rg)) for rg in row_groups]
+
