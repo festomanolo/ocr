@@ -9,3 +9,4 @@ Combines OCR Studio's strengths with Indra's neural pipeline:
   * Neural Picture boxes + Sphere contrast-grid figure detector crop upright colour figures with captions.
 """
 
+from __future__ import annotations
