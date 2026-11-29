@@ -284,3 +284,4 @@ def ocr_page_image(
         model_path=model_path,
     )
 
+    # 2. If Indra rotated a sideways/upside-down scan (90/180/270°), rotate gray & colour images to match
