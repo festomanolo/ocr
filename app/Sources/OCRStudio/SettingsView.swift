@@ -343,8 +343,9 @@ struct EngineSettings: View {
     var body: some View {
         Form {
             Section("Components") {
+                LabeledContent("Indra ONNX", value: indraLabel)
                 LabeledContent("Tesseract", value: store.health?.tesseract ?? "not found")
-                LabeledContent("Languages", value: (store.health?.languages ?? []).filter { $0 != "osd" }.joined(separator: ", "))
+                LabeledContent("Tesseract languages", value: (store.health?.languages ?? []).filter { $0 != "osd" }.joined(separator: ", "))
                 LabeledContent("MarkItDown", value: store.health?.markitdown == true ? "installed" : "not installed")
                 Button("Set Up…") { store.showSetup = true }
             }
