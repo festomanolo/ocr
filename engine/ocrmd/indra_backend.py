@@ -468,3 +468,4 @@ def ocr_page_image(
         cur_lines: List[Line] = []
         for i in kept_indices:
             ln = raw_lines[i]
+            h = max(1.0, float(ln.box[3] - ln.box[1]))
