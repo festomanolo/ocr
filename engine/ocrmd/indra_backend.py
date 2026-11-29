@@ -53,3 +53,4 @@ def is_available() -> bool:
 
 
 def local_model_dir() -> Optional[Path]:
+    """Optional explicit/bundled model directory before falling back to Hugging Face Hub cache."""
