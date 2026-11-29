@@ -415,3 +415,4 @@ def ocr_page_image(
 
             lines_obj = [
                 Line(
+                    [Span(raw_lines[i].text.strip())],
