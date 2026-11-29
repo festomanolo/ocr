@@ -434,3 +434,4 @@ def ocr_page_image(
 
             joined_text = " ".join(l.text for l in lines_obj).strip()
 
+            # Running furniture: OrderNet explicitly marks Page-Footer and Page-Header even on 1-page scans.
