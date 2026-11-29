@@ -200,3 +200,5 @@ class _TableHTMLParser(HTMLParser):
             self._buf = []
 
     def handle_data(self, data: str) -> None:
+        if self._in_cell:
+            self._buf.append(data)
