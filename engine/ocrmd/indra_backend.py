@@ -156,3 +156,4 @@ def run_indra(gray_np: np.ndarray, turn: bool = True, threads: int = 1, math: bo
     ocr, lock = _get_runner(threads=threads, math=math, model_path=model_path)
     arr = np.ascontiguousarray(gray_np, dtype=np.uint8)
     with lock:
+        return ocr(arr, turn=turn)
