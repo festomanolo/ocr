@@ -389,3 +389,5 @@ def ocr_page_image(
                     area = max(1.0, (bx[2] - bx[0]) * (bx[3] - bx[1]))
                     if area < best_dist:
                         best_dist = area
+                        best_bi = bi
+            if best_bi is None:
