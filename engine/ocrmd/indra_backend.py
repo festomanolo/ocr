@@ -459,3 +459,4 @@ def ocr_page_image(
                 text_blocks.append(blk_obj)
                 continue
 
+            if lines_obj:
