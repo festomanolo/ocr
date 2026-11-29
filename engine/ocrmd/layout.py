@@ -78,6 +78,7 @@ class Block:
     image: str = ""                 # figure path relative to the markdown file
     caption: str = ""
     alt: str = ""
+    heading: bool = False           # layout-model Section-Header hint (e.g. from Indra OrderNet)
 
     @property
     def text(self) -> str:
