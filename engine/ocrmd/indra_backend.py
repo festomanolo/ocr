@@ -75,3 +75,4 @@ def availability() -> dict:
     from indra_ocr import models as imodels
 
     loc = local_model_dir()
+    if loc is not None:
