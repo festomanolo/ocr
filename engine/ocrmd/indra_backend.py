@@ -413,3 +413,4 @@ def ocr_page_image(
             if not line_ids and not raw_table_html:
                 continue
 
+            lines_obj = [
