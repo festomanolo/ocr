@@ -103,3 +103,4 @@ def availability() -> dict:
             math_ok = True
             model_path = str(pm)
     except Exception:
+        pass
