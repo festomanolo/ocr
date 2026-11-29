@@ -188,3 +188,4 @@ class _TableHTMLParser(HTMLParser):
             except ValueError:
                 self._rowspan = 1
         elif t == "br" and self._in_cell:
+            self._buf.append("\n")
