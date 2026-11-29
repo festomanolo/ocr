@@ -264,3 +264,4 @@ def ocr_page_image(
     rgb: Image.Image,
     number: int,
     fig_dir: str,
+    opts,
