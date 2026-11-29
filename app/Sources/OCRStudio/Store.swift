@@ -70,6 +70,8 @@ struct ConvertSettings {
         let path = d.string(forKey: "outputPath") ?? ""
         return ConvertSettings(
             ocr: OCRMode(rawValue: d.string(forKey: "ocrMode") ?? "") ?? .auto,
+            ocrEngine: OCREngineChoice(rawValue: d.string(forKey: "ocrEngine") ?? "") ?? .auto,
+            math: d.object(forKey: "ocrMath") as? Bool ?? true,
             languages: d.string(forKey: "languages") ?? "eng",
             dpi: d.object(forKey: "dpi") as? Int ?? 300,
             figures: d.object(forKey: "figures") as? Bool ?? true,
@@ -98,7 +100,9 @@ struct ConvertSettings {
     }
 
     var arguments: [String] {
-        var a = ["--json", "--preview", "--ocr", ocr.rawValue, "--lang", languages, "--dpi", String(dpi)]
+        var a = ["--json", "--preview", "--ocr", ocr.rawValue, "--ocr-engine", ocrEngine.rawValue,
+                 "--lang", languages, "--dpi", String(dpi)]
+        if !math { a.append("--no-math") }
         if !figures { a.append("--no-figures") }
         if !tables { a.append("--no-tables") }
         if !pageMarkers { a.append("--no-page-markers") }
