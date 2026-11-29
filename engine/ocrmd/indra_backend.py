@@ -375,3 +375,4 @@ def ocr_page_image(
     block_seq: Dict[int, int] = {}
 
     if iblocks and kept_indices:
+        # Assign each kept line (already in OrderNet reading order) to the matching OrderNet block.
