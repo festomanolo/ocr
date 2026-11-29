@@ -105,3 +105,5 @@ def availability() -> dict:
     except Exception:
         pass
     return {
+        "available": True,
+        "version": getattr(indra_ocr, "__version__", ""),
