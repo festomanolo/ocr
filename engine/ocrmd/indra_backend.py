@@ -355,3 +355,5 @@ def ocr_page_image(
             if any(fb.bbox[0] <= cx <= fb.bbox[2] and fb.bbox[1] <= cy <= fb.bbox[3] for fb in figure_blocks):
                 excluded_lines.add(idx)
 
+    # 4. Pair OrderNet blocks with Indra's lines and <table> HTML outputs.
+    html_tables = _TABLE_RE.findall(getattr(ipage, "markdown", "") or "")
