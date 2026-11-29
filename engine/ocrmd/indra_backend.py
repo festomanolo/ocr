@@ -100,3 +100,4 @@ def availability() -> dict:
         pm = Path(snapshot_download(imodels.HF_REPO, revision=imodels.HF_REVISION,
                                     allow_patterns=allow_m, ignore_patterns=ignore_m, local_files_only=True))
         if base_ok and all((pm / f).exists() for f in imodels.MATH_FILES):
+            math_ok = True
