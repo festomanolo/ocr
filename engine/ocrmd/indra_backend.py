@@ -240,3 +240,5 @@ def html_table_to_rows(table_html: str) -> List[List[str]]:
 
 def _geometric_table_rows(lines: Sequence[Line]) -> List[List[str]]:
     """Fallback row/column grouping if a Table block had no corresponding <table> HTML."""
+    if len(lines) < 2:
+        return []
