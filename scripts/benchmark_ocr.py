@@ -28,3 +28,8 @@ def main():
     truth = words(" ".join(p.get_text() for p in fitz.open(os.path.join(tmp, "digital.pdf"))))
     print(f"ground truth: {len(truth)} words\n")
     print(f"{'file':<18}{'engine':<11}{'workers':>7}{'sec':>8}{'word-sim':>10}")
+    for name in ("scanned.pdf", "scanned_flat.pdf"):
+        for engine in ("tesseract", "indra"):
+            for workers in (1, 4):
+                out = os.path.join(tmp, f"out_{name}_{engine}_{workers}")
+                opts = pdf.Options(ocr="force", ocr_engine=engine, workers=workers, page_markers=False)
