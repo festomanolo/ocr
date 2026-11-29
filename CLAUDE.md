@@ -130,3 +130,6 @@ Default output: `~/Documents/ocr/<file name>/` (`.md`, `.ocr.md` when AI ran, `.
 
 
 ## Architecture (combined) & benchmark
+- Layers: PyMuPDF text layer → Indra ONNX (default; `auto` picks it when installed) → Tesseract fallback → optional vision model for low-confidence pages. SwiftUI app talks to the Python engine over the CLI/health API; `ocrEngine` setting = auto|indra|tesseract.
+- Auto-DPI: `pdf.render_dpi` caps scan rendering at the scan's native DPI when ≥140 (upscaling a 150-dpi scan blurred figure contrast and broke `find_figure_regions`).
+- `python3 scripts/benchmark_ocr.py` — Indra vs Tesseract on synthetic scans (ground truth = digital.pdf text layer). Last run (M-series Mac): Indra 3.4s vs Tesseract 7.5s on scanned.pdf with 4 workers (~2.2x), 1.3–1.4x on scanned_flat.pdf; word similarity ≈0.66 for both (relative metric only).
