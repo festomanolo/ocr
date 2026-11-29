@@ -128,3 +128,4 @@ def ensure_models(math: bool = True) -> str:
 
 def _get_runner(threads: int = 1, math: bool = True, model_path: Optional[str] = None):
     """Returns (OrtOCR, lock) cached for this process."""
+    if not is_available():
