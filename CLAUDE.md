@@ -39,7 +39,7 @@ app/Sources/OCRStudio/   SwiftUI app (macOS 13+, Swift Package, no Xcode project
   JobDetailView.swift      queued view (page range, AI toggle), result tabs, chips
   SettingsView.swift       General / Vision OCR / AI Correction / Engine tabs
   Keychain.swift, AIService.swift, ContentView.swift, SidebarView.swift, OCRStudioApp.swift
-tests/          pytest (46 tests); make_fixtures.py builds digital + scanned PDFs
+tests/          pytest (59 tests; run outside the sandbox — the mock-server tests need localhost sockets); make_fixtures.py builds digital + scanned PDFs
 models/         gitignored: llama.cpp/bin/ (llama-server built from source, CPU) + xiaomi-ocr-0/ (Q4_K_M, BF16, mmproj GGUFs)
 scripts/        build_app.sh (→ dist/OCR Studio.app), make_icon.py
 ```
@@ -59,7 +59,7 @@ Default output: `~/Documents/ocr/<file name>/` (`.md`, `.ocr.md` when AI ran, `.
 
 ## Implemented
 **Extraction**
-- Text PDFs via PyMuPDF; scanned pages via Tesseract (Sphere pipeline: lighting flatten + deskew, 3-way parallel);
+- Text PDFs via PyMuPDF; scanned pages via Indra ONNX (default) or Tesseract fallback (Sphere pipeline: lighting flatten + deskew, 3-way parallel);
   mixed PDFs per page; images (png/jpg/tiff); Office/HTML/EPUB via MarkItDown (also fallback for broken PDFs).
 - Headings (font-size ranking for text, glyph-height + keyword/ALL-CAPS rules for scans, bold-title tier for Word docs),
   bullets/numbered lists, bold/italic/inline code, hyperlinks, code blocks, tables (text-layer PDFs only),
@@ -127,3 +127,9 @@ Default output: `~/Documents/ocr/<file name>/` (`.md`, `.ocr.md` when AI ran, `.
 7. Packaging: bundle or auto-install Python deps without the Set Up sheet; code signing / notarisation; DMG.
 8. CI (pytest on macOS runner), release notes, screenshots in the README.
 9. Language packs UI (install Tesseract languages), automatic language detection per page.
+
+
+## Architecture (combined) & benchmark
+- Layers: PyMuPDF text layer → Indra ONNX (default; `auto` picks it when installed) → Tesseract fallback → optional vision model for low-confidence pages. SwiftUI app talks to the Python engine over the CLI/health API; `ocrEngine` setting = auto|indra|tesseract.
+- Auto-DPI: `pdf.render_dpi` caps scan rendering at the scan's native DPI when ≥140 (upscaling a 150-dpi scan blurred figure contrast and broke `find_figure_regions`).
+- `python3 scripts/benchmark_ocr.py` — Indra vs Tesseract on synthetic scans (ground truth = digital.pdf text layer). Last run (M-series Mac): Indra 3.4s vs Tesseract 7.5s on scanned.pdf with 4 workers (~2.2x), 1.3–1.4x on scanned_flat.pdf; word similarity ≈0.66 for both (relative metric only).
