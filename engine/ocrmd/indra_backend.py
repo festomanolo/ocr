@@ -319,3 +319,4 @@ def ocr_page_image(
             if b.get("label") == "Picture":
                 bx = b.get("bbox") or []
                 if len(bx) >= 4:
+                    ix0, iy0 = max(0, int(bx[0])), max(0, int(bx[1]))
