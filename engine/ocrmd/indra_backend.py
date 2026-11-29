@@ -82,3 +82,4 @@ def availability() -> dict:
             "version": getattr(indra_ocr, "__version__", ""),
             "models_cached": True,
             "math_cached": has_math,
+            "model_dir": str(loc),
