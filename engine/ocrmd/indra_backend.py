@@ -8,3 +8,4 @@ Combines OCR Studio's strengths with Indra's neural pipeline:
     preserve inline/display LaTeX math ($...$ / $$...$$), and drop running page footers/headers.
   * Neural Picture boxes + Sphere contrast-grid figure detector crop upright colour figures with captions.
 """
+
