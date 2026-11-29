@@ -427,3 +427,4 @@ def ocr_page_image(
                     min(l.bbox[1] for l in lines_obj),
                     max(l.bbox[2] for l in lines_obj),
                     max(l.bbox[3] for l in lines_obj),
+                )
