@@ -471,3 +471,5 @@ def ocr_page_image(
             h = max(1.0, float(ln.box[3] - ln.box[1]))
             l_obj = Line([Span(ln.text.strip())], tuple(float(v) for v in ln.box[:4]), h)
             if cur_lines and (l_obj.bbox[1] - cur_lines[-1].bbox[3]) > 0.85 * body_h:
+                bbox = (min(x.bbox[0] for x in cur_lines), min(x.bbox[1] for x in cur_lines),
+                        max(x.bbox[2] for x in cur_lines), max(x.bbox[3] for x in cur_lines))
