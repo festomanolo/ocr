@@ -313,3 +313,4 @@ def ocr_page_image(
             if getattr(ln, "conf", 0.0) >= 0.40 and getattr(ln, "text", "").strip()
         ]
         cand_regions = list(imaging.find_figure_regions(gray_pil, solid_boxes, cell=max(6, opts.dpi // 25)))
+
