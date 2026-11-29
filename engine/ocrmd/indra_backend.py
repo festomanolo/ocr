@@ -274,3 +274,5 @@ def ocr_page_image(
     """Flattens lighting, runs Indra OCR in memory, crops upright colour figures, and builds layout.Page."""
     # 1. Flatten uneven lighting/shadows (Sphere pipeline), leaving rotation + fine deskew to Indra.
     gray_pil, color_pil, _ = imaging.clean_image(rgb, deskew=False)
+    gray_np = np.asarray(gray_pil, dtype=np.uint8)
+
