@@ -447,3 +447,4 @@ def ocr_page_image(
                 if len(rows) >= 2 and max(len(r) for r in rows) >= 2:
                     blk_obj = Block("table", bbox, rows=rows)
                     block_seq[id(blk_obj)] = bi
+                    table_blocks.append(blk_obj)
