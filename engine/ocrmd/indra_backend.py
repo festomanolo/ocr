@@ -197,3 +197,4 @@ class _TableHTMLParser(HTMLParser):
             text = "\n".join(part.strip() for part in text.splitlines()).strip()
             self.rows[-1].append((self._colspan, self._rowspan, text))
             self._in_cell = False
+            self._buf = []
