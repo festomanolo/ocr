@@ -127,3 +127,6 @@ Default output: `~/Documents/ocr/<file name>/` (`.md`, `.ocr.md` when AI ran, `.
 7. Packaging: bundle or auto-install Python deps without the Set Up sheet; code signing / notarisation; DMG.
 8. CI (pytest on macOS runner), release notes, screenshots in the README.
 9. Language packs UI (install Tesseract languages), automatic language detection per page.
+
+
+## Architecture (combined) & benchmark
