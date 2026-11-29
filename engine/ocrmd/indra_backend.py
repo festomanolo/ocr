@@ -192,3 +192,4 @@ class _TableHTMLParser(HTMLParser):
 
     def handle_endtag(self, tag: str) -> None:
         t = tag.lower()
+        if t in ("td", "th") and self._in_cell:
