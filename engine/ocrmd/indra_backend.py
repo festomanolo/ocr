@@ -112,3 +112,5 @@ def availability() -> dict:
         "model_dir": model_path,
     }
 
+
+def ensure_models(math: bool = True) -> str:
