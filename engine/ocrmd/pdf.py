@@ -646,21 +646,22 @@ def convert_pdf(path: str, out_dir: str, opts: Options, progress: Progress = lam
                 inproc_threads = max(1, min(8, os.cpu_count() or 4))
                 for n in remaining_indra:
                     progress({"event": "page_start", "page": n})
-                with render_lock:
-                    dpi = render_dpi(doc[n - 1], opts)
+                    dpi = render_dpi(doc[n - 1], opts, engine_name="indra")
                     pix = doc[n - 1].get_pixmap(dpi=dpi, alpha=False)
                     rgb = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
-                local = {"figures": 0, "tables": 0}
-                if imaging.is_blank(rgb):                  # nothing to read: skip the slow part
-                    pg = Page(n, rgb.width, rgb.height, "ocr", notes=["blank"])
-                else:
-                    pg = ocr_page_image(rgb, n, fig_dir, tmp, replace_dpi(opts, dpi), lang, local)
-                with lock:
+                    local = {"figures": 0, "tables": 0}
+                    if imaging.is_blank(rgb):
+                        pg = Page(n, rgb.width, rgb.height, "ocr", notes=["blank"], engine="indra")
+                    else:
+                        pg = indra_backend.ocr_page_image(
+                            rgb, n, fig_dir, replace_dpi(opts, dpi), local,
+                            attach_captions_fn=_attach_captions,
+                            vision_pass_fn=_vision_pass,
+                            threads=inproc_threads,
+                            model_path=indra_model_path,
+                        )
                     counters["figures"] += local["figures"]
-                tick(n, "ocr", pg)
-                return pg
-            with ThreadPoolExecutor(max_workers=max(1, opts.workers)) as pool:
-                for n, pg in zip(ocr_list, pool.map(work, ocr_list)):
+                    counters["tables"] += local["tables"]
                     pages[n] = pg
 
     ordered = [pages[n] for n in wanted]
