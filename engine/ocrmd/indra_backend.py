@@ -483,3 +483,4 @@ def ocr_page_image(
             text_blocks.append(Block("text", bbox, lines=cur_lines))
 
     attach_captions_fn(figure_blocks, text_blocks, max_gap=H * 0.06)
+    counters["figures"] += len(figure_blocks)
