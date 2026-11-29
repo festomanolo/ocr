@@ -122,3 +122,4 @@ def ensure_models(math: bool = True) -> str:
     loc = local_model_dir()
     try:
         return str(model_dir(loc, math=math))
+    except ModelError as e:
