@@ -461,3 +461,4 @@ def ocr_page_image(
 
             if lines_obj:
                 blk_obj = Block("text", bbox, lines=lines_obj, heading=(label == "Section-Header"))
+                block_seq[id(blk_obj)] = bi
