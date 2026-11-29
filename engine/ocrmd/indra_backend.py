@@ -342,3 +342,5 @@ def ocr_page_image(
         for n_fig, box in enumerate(regions, start=1):
             name = f"p{number:04d}_f{n_fig}.jpg"
             imaging.crop(color_pil, box).save(os.path.join(fig_dir, name), quality=88)
+            figure_blocks.append(
+                Block("figure", tuple(float(v) for v in box), image=f"figures/{name}", alt=f"Figure on page {number}")
