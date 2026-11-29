@@ -25,7 +25,7 @@ engine/ocrmd/
   indra_backend.py  Indra ONNX hybrid wrapper (Sphere lighting flatten + in-memory OrtOCR, 360°/45° orient,
                 HTML→Markdown scanned tables, inline/display LaTeX math, OrderNet layout + colour figure crops)
   layout.py     Page/Block/Line model, reading order (column detection), headings, lists, tables→Markdown,
-                running header/footer removal, hyphen repair (Vocab + /usr/share/dict), assemble()
+                LaTeX math preservation, running header/footer removal, hyphen repair (Vocab + /usr/share/dict)
   imaging.py    clean_image (lighting flatten + deskew), figure-region detection for scans, blank-page test
   tess.py       Tesseract wrapper (TSV words/positions/confidence), language resolution
   ai.py         optional text-LLM correction (Ollama / OpenRouter), passage-by-passage, guards
