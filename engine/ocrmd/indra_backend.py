@@ -457,3 +457,5 @@ def ocr_page_image(
                 blk_obj = Block("raw", bbox, raw=eq)
                 block_seq[id(blk_obj)] = bi
                 text_blocks.append(blk_obj)
+                continue
+
