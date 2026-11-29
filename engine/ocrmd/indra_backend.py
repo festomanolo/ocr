@@ -62,3 +62,4 @@ def local_model_dir() -> Optional[Path]:
     for p in candidates:
         if (p / "det.onnx").exists() and (p / "meta.json").exists() and (
             (p / "rec.onnx").exists() or (p / "rec.int8.onnx").exists()
+        ):
