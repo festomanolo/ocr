@@ -67,3 +67,4 @@ def local_model_dir() -> Optional[Path]:
     return None
 
 
+def availability() -> dict:
