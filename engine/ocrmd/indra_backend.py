@@ -432,3 +432,4 @@ def ocr_page_image(
                 bx = b.get("bbox") or [0, 0, W, 1]
                 bbox = (float(bx[0]), float(bx[1]), float(bx[2]), float(bx[3]))
 
+            joined_text = " ".join(l.text for l in lines_obj).strip()
