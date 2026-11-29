@@ -203,3 +203,4 @@ class _TableHTMLParser(HTMLParser):
         if self._in_cell:
             self._buf.append(data)
 
+
