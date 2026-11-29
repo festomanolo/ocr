@@ -104,3 +104,4 @@ def availability() -> dict:
             model_path = str(pm)
     except Exception:
         pass
+    return {
