@@ -402,3 +402,4 @@ def ocr_page_image(
                 assigned[best_bi].append(li)
 
         for bi, b in enumerate(iblocks):
+            label = b.get("label", "Text")
