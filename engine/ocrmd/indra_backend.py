@@ -170,3 +170,4 @@ class _TableHTMLParser(HTMLParser):
         self._rowspan = 1
 
     def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
+        t = tag.lower()
