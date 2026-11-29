@@ -460,3 +460,4 @@ def ocr_page_image(
                 continue
 
             if lines_obj:
+                blk_obj = Block("text", bbox, lines=lines_obj, heading=(label == "Section-Header"))
