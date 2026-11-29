@@ -364,3 +364,4 @@ def ocr_page_image(
         if idx not in excluded_lines
         and (ln.text or "").strip()
         and getattr(ln, "conf", 0.0) >= 0.20
+    ]
