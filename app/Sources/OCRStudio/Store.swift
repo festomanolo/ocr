@@ -332,6 +332,7 @@ final class JobStore: ObservableObject {
         case "start":
             update(id) {
                 $0.total = ev.total ?? 0; $0.ocrPages = ev.ocrPageCount ?? 0; $0.lang = ev.lang ?? ""
+                $0.ocrEngine = ev.ocrEngine ?? ""
                 $0.workers = ev.workers ?? 0
                 $0.pages = ev.pages ?? []
                 $0.pageState = Dictionary(uniqueKeysWithValues: $0.pages.map { ($0, PageState.pending) })
@@ -344,8 +345,8 @@ final class JobStore: ObservableObject {
                 $0.done = ev.done ?? $0.done; $0.total = ev.total ?? $0.total
                 if let p = ev.page {
                     $0.pageState[p] = .done
-                    $0.results[p] = PageResult(markdown: ev.md ?? "", kind: ev.kind ?? "text",
-                                               confidence: ev.conf, figures: ev.figures ?? [])
+                    $0.results[p] = PageResult(vision: ev.engine == "vision", markdown: ev.md ?? "",
+                                               kind: ev.kind ?? "text", confidence: ev.conf, figures: ev.figures ?? [])
                 }
             }
         case "ai_start":
