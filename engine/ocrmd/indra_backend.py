@@ -29,3 +29,4 @@ from .tess import OcrUnavailable
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 APP_SUPPORT = Path.home() / "Library" / "Application Support" / "OCR Studio" / "models" / "indra-ocr"
 
+_TABLE_RE = re.compile(r"<table\b[^>]*>.*?</table>", re.IGNORECASE | re.DOTALL)
