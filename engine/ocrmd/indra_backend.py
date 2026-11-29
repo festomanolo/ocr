@@ -381,3 +381,4 @@ def ocr_page_image(
             ln = raw_lines[li]
             cx = (ln.box[0] + ln.box[2]) / 2
             cy = (ln.box[1] + ln.box[3]) / 2
+            best_bi = None
