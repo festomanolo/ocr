@@ -88,3 +88,4 @@ def availability() -> dict:
     model_path = ""
     base_ok = False
     math_ok = False
+    try:
