@@ -392,3 +392,4 @@ def ocr_page_image(
                         best_bi = bi
             if best_bi is None:
                 # Nearest block center fallback
+                for bi, b in enumerate(iblocks):
