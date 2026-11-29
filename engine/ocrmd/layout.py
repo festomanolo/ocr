@@ -359,6 +359,7 @@ def esc(text: str) -> str:
     if "$" not in text:
         return _ESC.sub(r"\\\1", text)
     out: List[str] = []
+    pos = 0
     return _ESC.sub(r"\\\1", text)
 
 
