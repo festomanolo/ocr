@@ -557,8 +557,9 @@ def convert_pdf(path: str, out_dir: str, opts: Options, progress: Progress = lam
     active_workers = min(opts.workers, max(1, len(ocr_list)), _max_ram_workers()) if engine_name == "indra" \
         else min(opts.workers, max(1, len(ocr_list)))
     progress({"event": "start", "total": len(wanted), "pages": wanted, "ocr_pages": ocr_list,
-              "lang": lang if ocr_list else "", "workers": min(opts.workers, max(1, len(ocr_list)))})
-    result = Result()
+              "lang": lang if ocr_list else "", "ocr_engine": engine_name,
+              "workers": active_workers})
+    result = Result(ocr_engine_used=engine_name)
     counters = {"figures": 0, "tables": 0}
     pages: Dict[int, Page] = {}
     lock = threading.Lock()
@@ -603,10 +604,47 @@ def convert_pdf(path: str, out_dir: str, opts: Options, progress: Progress = lam
         extract_sequentially(text_list)
 
     if ocr_list:
-        render_lock = threading.Lock()               # PyMuPDF documents are not thread-safe
-        with tempfile.TemporaryDirectory(prefix="ocrmd-") as tmp:
-            def work(n: int) -> Page:
-                with lock:
+        if engine_name == "indra":
+            use_proc_pool = len(ocr_list) >= 3 and active_workers > 1 and opts.vision is None
+            if use_proc_pool:
+                import multiprocessing
+                from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+                try:
+                    todo_iter = iter(ocr_list)
+                    in_flight = {}
+                    with ProcessPoolExecutor(
+                        max_workers=active_workers,
+                        mp_context=multiprocessing.get_context("spawn"),
+                        initializer=_ocr_pool_init,
+                        initargs=(path, indra_model_path, opts.math),
+                    ) as ex:
+                        for _ in range(active_workers):
+                            nxt = next(todo_iter, None)
+                            if nxt is None:
+                                break
+                            progress({"event": "page_start", "page": nxt})
+                            in_flight[ex.submit(_ocr_pool_work, nxt, fig_dir, opts)] = nxt
+                        while in_flight:
+                            finished_set, _ = wait(in_flight.keys(), return_when=FIRST_COMPLETED)
+                            for fut in finished_set:
+                                in_flight.pop(fut, None)
+                                n, pg, c = fut.result()
+                                pages[n] = pg
+                                counters["figures"] += c["figures"]
+                                counters["tables"] += c["tables"]
+                                tick(n, "ocr", pg)
+                                nxt = next(todo_iter, None)
+                                if nxt is not None:
+                                    progress({"event": "page_start", "page": nxt})
+                                    in_flight[ex.submit(_ocr_pool_work, nxt, fig_dir, opts)] = nxt
+                except Exception as e:
+                    progress({"event": "warning", "message": f"Parallel Indra pool unavailable ({type(e).__name__}); continuing in one process."})
+
+            remaining_indra = [n for n in ocr_list if n not in pages]
+            if remaining_indra:
+                # Few pages (1-2) or vision pass enabled: run in-process with multi-threaded ONNX.
+                inproc_threads = max(1, min(8, os.cpu_count() or 4))
+                for n in remaining_indra:
                     progress({"event": "page_start", "page": n})
                 with render_lock:
                     dpi = render_dpi(doc[n - 1], opts)
