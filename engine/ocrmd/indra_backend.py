@@ -101,3 +101,4 @@ def availability() -> dict:
                                     allow_patterns=allow_m, ignore_patterns=ignore_m, local_files_only=True))
         if base_ok and all((pm / f).exists() for f in imodels.MATH_FILES):
             math_ok = True
+            model_path = str(pm)
