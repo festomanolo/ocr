@@ -105,7 +105,7 @@ engine/ocrmd/   cli.py · pdf.py (page pipeline) · layout.py (order, headings, 
                 tess.py (Tesseract, ported from Sphere) · imaging.py (cleanup, figure detection)
 app/            SwiftUI app (Swift Package, macOS 13+)
 tests/          python -m pytest tests -q
-scripts/        build_app.sh · make_icon.py
+scripts/        build_app.sh · make_icon.py · benchmark_ocr.py
 ```
 
 ## Notes & limits
