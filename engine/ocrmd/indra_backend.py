@@ -183,3 +183,4 @@ class _TableHTMLParser(HTMLParser):
                 self._colspan = max(1, min(32, int(amap.get("colspan", "1") or "1")))
             except ValueError:
                 self._colspan = 1
+            try:
