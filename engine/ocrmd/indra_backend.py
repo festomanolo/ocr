@@ -307,3 +307,4 @@ def ocr_page_image(
     figure_blocks: List[Block] = []
     excluded_lines: set = set()
     if opts.figures:
+        solid_boxes = [
