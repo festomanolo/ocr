@@ -70,3 +70,4 @@ def local_model_dir() -> Optional[Path]:
 def availability() -> dict:
     """Fast, offline-safe health report for `python -m ocrmd --doctor` and the SwiftUI Engine tab."""
     if not is_available():
+        return {"available": False, "version": "", "models_cached": False, "math_cached": False, "model_dir": ""}
