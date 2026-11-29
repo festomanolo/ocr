@@ -60,3 +60,4 @@ def local_model_dir() -> Optional[Path]:
         APP_SUPPORT,
     ]
     for p in candidates:
+        if (p / "det.onnx").exists() and (p / "meta.json").exists() and (
