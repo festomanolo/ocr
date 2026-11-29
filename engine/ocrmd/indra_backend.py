@@ -74,3 +74,4 @@ def availability() -> dict:
     import indra_ocr
     from indra_ocr import models as imodels
 
+    loc = local_model_dir()
