@@ -399,3 +399,4 @@ def ocr_page_image(
                         best_dist = d
                         best_bi = bi
             if best_bi is not None:
+                assigned[best_bi].append(li)
