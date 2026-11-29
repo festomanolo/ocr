@@ -121,3 +121,4 @@ def ensure_models(math: bool = True) -> str:
     from indra_ocr import ModelError, model_dir
     loc = local_model_dir()
     try:
+        return str(model_dir(loc, math=math))
