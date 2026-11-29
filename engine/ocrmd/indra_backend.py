@@ -224,3 +224,4 @@ def html_table_to_rows(table_html: str) -> List[List[str]]:
                 for dc in range(colspan):
                     rr, cc = r_idx + dr, c_idx + dc
                     max_r = max(max_r, rr + 1)
+                    max_c = max(max_c, cc + 1)
