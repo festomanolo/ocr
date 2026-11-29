@@ -33,3 +33,8 @@ def main():
             for workers in (1, 4):
                 out = os.path.join(tmp, f"out_{name}_{engine}_{workers}")
                 opts = pdf.Options(ocr="force", ocr_engine=engine, workers=workers, page_markers=False)
+                t = time.perf_counter()
+                res = pdf.convert_pdf(os.path.join(tmp, name), out, opts)
+                dt = time.perf_counter() - t
+                md = layout.assemble(res.pages, page_markers=False)
+                sim = difflib.SequenceMatcher(None, truth, words(md), autojunk=False).ratio()
