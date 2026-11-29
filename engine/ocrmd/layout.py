@@ -361,6 +361,7 @@ def esc(text: str) -> str:
     out: List[str] = []
     pos = 0
     for m in _MATH_SPAN_RE.finditer(text):
+        if m.start() > pos:
     return _ESC.sub(r"\\\1", text)
 
 
