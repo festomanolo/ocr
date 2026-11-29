@@ -110,3 +110,4 @@ def availability() -> dict:
         "models_cached": base_ok,
         "math_cached": math_ok,
         "model_dir": model_path,
+    }
