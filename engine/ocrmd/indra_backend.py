@@ -366,3 +366,4 @@ def ocr_page_image(
         and getattr(ln, "conf", 0.0) >= 0.20
     ]
 
+    heights = [max(1.0, float(raw_lines[i].box[3] - raw_lines[i].box[1])) for i in kept_indices]
