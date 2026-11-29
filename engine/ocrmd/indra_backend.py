@@ -327,3 +327,4 @@ def ocr_page_image(
 
         regions = imaging._merge_overlapping(cand_regions) if cand_regions else []
 
+        def words_in(box: Tuple[int, int, int, int]) -> int:
