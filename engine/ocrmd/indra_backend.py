@@ -7,3 +7,4 @@ Combines OCR Studio's strengths with Indra's neural pipeline:
   * OrderNet layout classes + tsr_rel/tsr_split/tsr_refine reconstruct scanned tables into Markdown pipe tables,
     preserve inline/display LaTeX math ($...$ / $$...$$), and drop running page footers/headers.
   * Neural Picture boxes + Sphere contrast-grid figure detector crop upright colour figures with captions.
+"""
