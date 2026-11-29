@@ -89,3 +89,4 @@ def availability() -> dict:
     base_ok = False
     math_ok = False
     try:
+        from huggingface_hub import snapshot_download
