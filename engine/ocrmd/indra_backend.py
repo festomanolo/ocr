@@ -139,3 +139,5 @@ def _get_runner(threads: int = 1, math: bool = True, model_path: Optional[str] =
         from indra_ocr.pipeline import OrtOCR
         # furniture=True keeps Page-Header / Page-Footer in blocks with explicit labels so we can
         # preserve page-1 titles while dropping running headers/footers even on 1-2 page scans.
+        ocr = OrtOCR(
+            resolved,
