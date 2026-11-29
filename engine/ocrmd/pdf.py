@@ -146,11 +146,11 @@ def render_dpi(page: "fitz.Page", opts: "Options", engine_name: str = "tesseract
     if opts.auto_dpi and engine_name == "indra" and opts.dpi <= 300:
         target = min(opts.dpi, 220)
     if not opts.auto_dpi:
-        return opts.dpi
+        return target
     nd = native_dpi(page)
     if nd is None:
-        return opts.dpi
-    return int(max(150, min(opts.dpi, nd * 2)))
+        return target
+    return int(max(150, min(target, nd * 2)))
 
 
 def _full_page_image(page: "fitz.Page") -> bool:
@@ -467,7 +467,7 @@ def _vision_pass(page: Page, gray: Image.Image, figures: List[Block], cfg: "visi
 
 
 # ── Whole document ──────────────────────────────────────────────────────────
-# ── parallel text-layer extraction (separate processes: table finding is CPU-bound Python) ──
+# ── parallel worker pools (separate processes: rendering, table finding & ONNX inference run GIL-free) ──
 _WORKER_DOC = None
 
 
