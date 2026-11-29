@@ -493,3 +493,4 @@ def ocr_page_image(
             cy = (fb.bbox[1] + fb.bbox[3]) / 2
             at = next(
                 (
+                    j for j, ob in enumerate(ordered)
