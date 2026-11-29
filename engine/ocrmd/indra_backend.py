@@ -176,3 +176,4 @@ class _TableHTMLParser(HTMLParser):
         elif t in ("td", "th"):
             if not self.rows:
                 self.rows.append([])
+            self._in_cell = True
