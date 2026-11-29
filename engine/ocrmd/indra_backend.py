@@ -179,3 +179,5 @@ class _TableHTMLParser(HTMLParser):
             self._in_cell = True
             self._buf = []
             amap = {k.lower(): (v or "") for k, v in attrs}
+            try:
+                self._colspan = max(1, min(32, int(amap.get("colspan", "1") or "1")))
