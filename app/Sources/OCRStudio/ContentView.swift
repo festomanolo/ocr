@@ -91,10 +91,12 @@ struct HealthCard: View {
         let engine = store.engineAvailable && store.health != nil
         let indra = store.health?.indra?.available == true
         let tess = store.health?.tesseract != nil
-        if engine && tess {
+        if engine && (indra || tess) {
             let langs = (store.health?.languages ?? []).filter { $0 != "osd" }
-            Label("Ready — Tesseract with \(langs.count) language\(langs.count == 1 ? "" : "s")",
-                  systemImage: "checkmark.seal.fill")
+            let summary = indra
+                ? "Ready — Indra ONNX (80+ languages, tables & math)" + (tess ? " + Tesseract (\(langs.count))" : "")
+                : "Ready — Tesseract with \(langs.count) language\(langs.count == 1 ? "" : "s")"
+            Label(summary, systemImage: "checkmark.seal.fill")
                 .foregroundStyle(.green)
                 .font(.callout)
         } else {
