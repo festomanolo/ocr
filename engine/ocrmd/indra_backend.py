@@ -337,3 +337,4 @@ def ocr_page_image(
                 if box[0] <= cx <= box[2] and box[1] <= cy <= box[3]:
                     total_w += len(ln.text.split())
             return total_w
+
