@@ -359,3 +359,4 @@ def ocr_page_image(
     html_tables = _TABLE_RE.findall(getattr(ipage, "markdown", "") or "")
     table_cursor = 0
 
+    kept_indices = [
