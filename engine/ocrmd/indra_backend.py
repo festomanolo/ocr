@@ -410,3 +410,5 @@ def ocr_page_image(
                 raw_table_html = html_tables[table_cursor]
                 table_cursor += 1
 
+            if not line_ids and not raw_table_html:
+                continue
