@@ -489,3 +489,4 @@ def ocr_page_image(
         # Preserve OrderNet's neural reading order (handles multi-column, sidebars, and RTL columns),
         # then slot cropped colour figures right above the first horizontally overlapping block below them.
         ordered = sorted(text_blocks + table_blocks, key=lambda blk: block_seq.get(id(blk), 10**9))
+        for fb in sorted(figure_blocks, key=lambda b: (b.bbox[1], b.bbox[0])):
