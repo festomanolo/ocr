@@ -44,3 +44,5 @@ _RUNNERS: Dict[Tuple[int, bool, str], Tuple[object, threading.Lock]] = {}
 def is_available() -> bool:
     """True when the indra_ocr Python package can be imported (unless disabled via OCRMD_INDRA=0)."""
     if os.environ.get("OCRMD_INDRA", "1").strip().lower() in ("0", "false", "off", "no"):
+        return False
+    try:
