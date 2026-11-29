@@ -295,3 +295,5 @@ def ocr_page_image(
     W, H = gray_pil.size
     page = Page(number, W, H, "ocr", engine="indra")
     if rot:
+        page.notes.append(f"rotated {rot}°")
+
