@@ -486,3 +486,4 @@ def ocr_page_image(
     counters["figures"] += len(figure_blocks)
 
     if iblocks:
+        # Preserve OrderNet's neural reading order (handles multi-column, sidebars, and RTL columns),
