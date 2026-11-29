@@ -91,3 +91,5 @@ def availability() -> dict:
     try:
         from huggingface_hub import snapshot_download
         allow, ignore = imodels.download_patterns(math=False)
+        p = Path(snapshot_download(imodels.HF_REPO, revision=imodels.HF_REVISION,
+                                   allow_patterns=allow, ignore_patterns=ignore, local_files_only=True))
