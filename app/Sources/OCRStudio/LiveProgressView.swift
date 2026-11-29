@@ -67,7 +67,12 @@ struct ProgressHeader: View {
                         Stat(icon: "sparkles", text: job.aiModel)
                     } else {
                         if job.workers > 0 { Stat(icon: "square.grid.2x2", text: "\(job.workers) page\(job.workers == 1 ? "" : "s") at once") }
-                        if job.ocrPages > 0 { Stat(icon: "eye", text: "Tesseract · \(job.lang)") }
+                        if job.ocrPages > 0 {
+                            let label = job.ocrEngine == "indra"
+                                ? "Indra ONNX · \(job.lang == "multi+math" ? "80+ langs + math" : "80+ langs")"
+                                : "Tesseract · \(job.lang)"
+                            Stat(icon: "eye", text: label)
+                        }
                     }
                     Spacer()
                 }
