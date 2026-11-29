@@ -253,3 +253,4 @@ def _geometric_table_rows(lines: Sequence[Line]) -> List[List[str]]:
             row_groups.append([ln])
     for rg in row_groups:
         rg.sort(key=lambda l: l.bbox[0])
+    cols = max(len(rg) for rg in row_groups)
