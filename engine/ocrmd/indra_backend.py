@@ -443,3 +443,4 @@ def ocr_page_image(
                     continue
 
             if is_table_label and opts.tables:
+                rows = html_table_to_rows(raw_table_html) if raw_table_html else _geometric_table_rows(lines_obj)
