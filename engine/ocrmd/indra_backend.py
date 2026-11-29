@@ -97,3 +97,4 @@ def availability() -> dict:
             base_ok = True
             model_path = str(p)
         allow_m, ignore_m = imodels.download_patterns(math=True)
+        pm = Path(snapshot_download(imodels.HF_REPO, revision=imodels.HF_REVISION,
