@@ -367,3 +367,4 @@ def ocr_page_image(
     ]
 
     heights = [max(1.0, float(raw_lines[i].box[3] - raw_lines[i].box[1])) for i in kept_indices]
+    body_h = float(np.median(heights)) if heights else 12.0
