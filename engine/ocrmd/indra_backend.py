@@ -311,3 +311,4 @@ def ocr_page_image(
             (int(ln.box[0]), int(ln.box[1]), int(ln.box[2]), int(ln.box[3]))
             for ln in raw_lines
             if getattr(ln, "conf", 0.0) >= 0.40 and getattr(ln, "text", "").strip()
+        ]
