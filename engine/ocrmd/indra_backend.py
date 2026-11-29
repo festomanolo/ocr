@@ -394,3 +394,4 @@ def ocr_page_image(
                 # Nearest block center fallback
                 for bi, b in enumerate(iblocks):
                     bx = b.get("bbox") or [0, 0, 0, 0]
+                    d = abs(cy - (bx[1] + bx[3]) / 2) + 0.25 * abs(cx - (bx[0] + bx[2]) / 2)
