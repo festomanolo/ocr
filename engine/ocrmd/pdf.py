@@ -140,8 +140,7 @@ def native_dpi(page: "fitz.Page") -> Optional[float]:
 def render_dpi(page: "fitz.Page", opts: "Options", engine_name: str = "tesseract") -> int:
     """Upscaling a low-dpi scan adds pixels without real detail, and OCR time grows with pixel count.
     Tesseract benefits from up to ~2x upscaling on coarse scans; Indra's neural detector resizes to its
-    200 dpi (det_long_side ≤ 2048 px), so 220 dpi gives identical text accuracy at ~2x render/clean speed
-    unless the user explicitly asked for >300 dpi (small print) or --no-auto-dpi."""
+    own input scale and preserves sharper figure contrast at the scan's true native DPI (when ≥140 dpi)."""
     target = opts.dpi
     if opts.auto_dpi and engine_name == "indra" and opts.dpi <= 300:
         target = min(opts.dpi, 220)
