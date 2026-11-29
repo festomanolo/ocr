@@ -382,3 +382,4 @@ def ocr_page_image(
             cx = (ln.box[0] + ln.box[2]) / 2
             cy = (ln.box[1] + ln.box[3]) / 2
             best_bi = None
+            best_dist = float("inf")
