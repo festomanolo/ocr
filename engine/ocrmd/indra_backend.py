@@ -360,3 +360,4 @@ def ocr_page_image(
     table_cursor = 0
 
     kept_indices = [
+        idx for idx, ln in enumerate(raw_lines)
