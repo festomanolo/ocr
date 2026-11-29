@@ -38,3 +38,8 @@ def main():
                 dt = time.perf_counter() - t
                 md = layout.assemble(res.pages, page_markers=False)
                 sim = difflib.SequenceMatcher(None, truth, words(md), autojunk=False).ratio()
+                print(f"{name:<18}{res.ocr_engine_used or engine:<11}{workers:>7}{dt:>8.1f}{sim:>10.3f}")
+
+
+if __name__ == "__main__":
+    main()
