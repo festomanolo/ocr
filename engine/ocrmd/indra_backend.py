@@ -401,3 +401,4 @@ def ocr_page_image(
             if best_bi is not None:
                 assigned[best_bi].append(li)
 
+        for bi, b in enumerate(iblocks):
