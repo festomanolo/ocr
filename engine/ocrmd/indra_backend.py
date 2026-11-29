@@ -305,3 +305,4 @@ def ocr_page_image(
 
     # 3. Figures: combine Sphere's non-text contrast detector with Indra's neural Picture boxes.
     figure_blocks: List[Block] = []
+    excluded_lines: set = set()
