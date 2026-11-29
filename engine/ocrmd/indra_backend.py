@@ -325,3 +325,4 @@ def ocr_page_image(
                     if (ix1 - ix0) >= W * 0.08 and (iy1 - iy0) >= H * 0.05 and 0.008 * page_area <= area <= 0.65 * page_area:
                         cand_regions.append((ix0, iy0, ix1, iy1))
 
+        regions = imaging._merge_overlapping(cand_regions) if cand_regions else []
