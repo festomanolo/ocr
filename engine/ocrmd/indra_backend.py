@@ -330,3 +330,4 @@ def ocr_page_image(
         def words_in(box: Tuple[int, int, int, int]) -> int:
             total_w = 0
             for ln in raw_lines:
+                if getattr(ln, "conf", 0.0) < 0.55 or not ln.text.strip():
