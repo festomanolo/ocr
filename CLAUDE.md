@@ -104,7 +104,7 @@ Default output: `~/Documents/ocr/<file name>/` (`.md`, `.ocr.md` when AI ran, `.
   stacks, one `TimelineView` per scan beam, live feed capped at 12 cards (a beachball freeze came from these).
 
 ## Known limitations
-- Tables are only reconstructed for text-layer PDFs; scans keep the text but not the grid.
+- Complex scanned tables with merged/spanning borderless cells may misalign in Indra; use `--vision` for hard layouts.
 - Scan heading levels are approximate; text over watermarks/coloured boxes can be garbled (Tesseract limit).
 - 1–3B local LLMs make confident wrong guesses; the guards reduce but cannot remove this. Use 7B+ or OpenRouter.
 - Ollama on this Intel Mac (no GPU) is very slow (~140 s for one page with qwen2.5:3b under load).
