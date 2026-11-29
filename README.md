@@ -2,14 +2,13 @@
 
 Turn PDFs into clean Markdown — text, headings, lists, tables **and figures** — on macOS.
 
-* **Text PDFs** are read straight from their text layer (exact, instant).
-* **Scanned books / photos** are cleaned (uneven lighting flattened, page deskewed) and read with **Tesseract**.
-  This is the pipeline from the Scholar's Sphere project, extended to keep layout and pictures.
-* **Mixed PDFs** are handled page by page: only pages without a text layer are OCR'd.
+* **Text PDFs** are read straight from their text layer (exact, instant, with broken-`ToUnicode` detection).
+* **Scanned books / photos** are cleaned (uneven lighting flattened) and read with **Indra OCR** (`datalab-to/indra` on ONNX Runtime — 80+ languages, sideways/tilted pages up to 360°/45°, scanned tables → Markdown, and inline `$...$` LaTeX math), with **Tesseract** available as a classic fallback.
+* **Mixed PDFs** are handled page by page: only pages without a valid text layer are OCR'd.
 * **Word, PowerPoint, Excel, HTML, EPUB…** go through [Microsoft MarkItDown](https://github.com/microsoft/markitdown).
 * A native **SwiftUI app** (drag & drop, queue, page ranges, live per-page progress with streaming output, rendered preview, figure gallery) drives the engine.
 * **Optional AI correction**: a local **Ollama** model or **OpenRouter** repairs OCR mistakes page by page, using the neighbouring pages as context.
-* **Parallel everywhere**: pages are OCR'd in parallel Tesseract processes, text-layer pages are extracted in parallel worker processes, AI corrections run several pages at once, and two files can overlap (one reading while the other waits for the AI).
+* **Parallel everywhere**: scanned pages run across persistent single-threaded **Indra ONNX worker processes** (one per CPU core, zero disk I/O), text-layer pages extract in parallel worker processes, AI corrections run several pages at once, and two files can overlap (one reading while the other waits for the AI).
 
 ## What ends up in the Markdown
 
@@ -19,8 +18,9 @@ Turn PDFs into clean Markdown — text, headings, lists, tables **and figures** 
 | Paragraphs, de-hyphenation, paragraphs joined across page breaks | ✅ | ✅ |
 | Bold / italic | ✅ | – |
 | Bullet and numbered lists | ✅ | ✅ |
-| Tables → Markdown pipe tables | ✅ | – (text is kept, grid is not rebuilt) |
-| Multi-column reading order | ✅ | ✅ |
+| Tables → Markdown pipe tables | ✅ | ✅ (Indra ONNX `OrderNet` + `tsr_rel`) |
+| Inline & display LaTeX math (`$...$` / `$$...$$`) | – | ✅ (Indra ONNX `--math`, on by default) |
+| Multi-column & 90°/180°/270° sideways pages | ✅ | ✅ |
 | Figures: embedded images and vector diagrams → `figures/*.png`, with captions | ✅ | ✅ cut from the cleaned colour page (`.jpg`) |
 | Running headers / footers and page numbers removed | ✅ | ✅ |
 | OCR confidence per page, low-confidence warning | – | ✅ |
@@ -83,8 +83,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cd engine && ../.venv/bin/python -m ocrmd ~/Books/Biology.pdf -o ~/Desktop/out --lang eng+swa
 ```
 
-Useful options: `--ocr auto|force|off`, `--lang eng+swa`, `--dpi 300`, `--pages 1-20,45`,
-`--no-figures`, `--no-tables`, `--no-page-markers`, `--preview`, `--doctor`.
+Useful options: `--ocr auto|force|off`, `--ocr-engine auto|indra|tesseract`, `--math|--no-math`,
+`--lang eng+swa`, `--dpi 300`, `--pages 1-20,45`, `--no-figures`, `--no-tables`, `--no-page-markers`, `--preview`, `--doctor`.
 
 ### The Mac app
 
