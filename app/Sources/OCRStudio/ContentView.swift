@@ -83,12 +83,13 @@ struct EmptyStateView: View {
     }
 }
 
-/// Shows what is missing (engine, Tesseract) with a one-click fix where possible.
+/// Shows what is missing (engine, Indra/Tesseract) with a one-click fix where possible.
 struct HealthCard: View {
     @EnvironmentObject var store: JobStore
 
     var body: some View {
         let engine = store.engineAvailable && store.health != nil
+        let indra = store.health?.indra?.available == true
         let tess = store.health?.tesseract != nil
         if engine && tess {
             let langs = (store.health?.languages ?? []).filter { $0 != "osd" }
