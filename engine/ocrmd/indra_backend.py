@@ -190,3 +190,4 @@ class _TableHTMLParser(HTMLParser):
         elif t == "br" and self._in_cell:
             self._buf.append("\n")
 
+    def handle_endtag(self, tag: str) -> None:
