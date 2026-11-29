@@ -242,3 +242,4 @@ def _geometric_table_rows(lines: Sequence[Line]) -> List[List[str]]:
     """Fallback row/column grouping if a Table block had no corresponding <table> HTML."""
     if len(lines) < 2:
         return []
+    med_h = float(np.median([max(1.0, l.bbox[3] - l.bbox[1]) for l in lines]))
