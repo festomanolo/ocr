@@ -144,19 +144,19 @@ struct SetupView: View {
             Text("Set up OCR Studio").font(.title2.weight(.semibold))
             VStack(alignment: .leading, spacing: 12) {
                 requirement(ok: store.engineAvailable && store.health != nil,
-                            title: "Conversion engine",
-                            detail: "Python packages: PyMuPDF, MarkItDown, Pillow, NumPy. Installed privately for this app.")
-                if !(store.engineAvailable && store.health != nil) {
+                            title: "Conversion engine + Indra ONNX OCR",
+                            detail: "Python packages: Indra ONNX (80+ langs, tables & math), PyMuPDF, MarkItDown, Pillow, NumPy.")
+                if !(store.engineAvailable && store.health != nil) || store.health?.indra?.available != true {
                     HStack {
-                        Button(store.isSettingUp ? "Installing…" : "Install Engine") { store.setUp() }
+                        Button(store.isSettingUp ? "Installing…" : "Install / Update Engine") { store.setUp() }
                             .disabled(store.isSettingUp)
                             .buttonStyle(.borderedProminent)
                         if store.isSettingUp { ProgressView().controlSize(.small) }
                     }
                 }
                 requirement(ok: store.health?.tesseract != nil,
-                            title: "Tesseract OCR",
-                            detail: "Reads scanned pages. Install with Homebrew in Terminal:")
+                            title: "Tesseract OCR (optional fallback)",
+                            detail: "Classic OCR fallback. Optional when Indra ONNX is installed:")
                 if store.health?.tesseract == nil {
                     CommandRow(command: "brew install tesseract tesseract-lang")
                     Button("Check Again") { Task { await store.refreshHealth() } }
