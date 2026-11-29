@@ -267,3 +267,5 @@ def ocr_page_image(
     opts,
     counters: Dict[str, int],
     attach_captions_fn,
+    vision_pass_fn=None,
+    threads: int = 1,
