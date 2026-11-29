@@ -39,3 +39,4 @@ _WHOLE_MATH_RE = re.compile(r"^\$[^$\n]+\$$")
 # Multi-process workers each hold a private single-threaded instance and never contend on this lock.
 _CACHE_LOCK = threading.Lock()
 _RUNNERS: Dict[Tuple[int, bool, str], Tuple[object, threading.Lock]] = {}
+
