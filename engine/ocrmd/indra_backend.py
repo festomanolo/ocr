@@ -178,3 +178,4 @@ class _TableHTMLParser(HTMLParser):
                 self.rows.append([])
             self._in_cell = True
             self._buf = []
+            amap = {k.lower(): (v or "") for k, v in attrs}
