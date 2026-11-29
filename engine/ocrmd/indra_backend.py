@@ -225,3 +225,4 @@ def html_table_to_rows(table_html: str) -> List[List[str]]:
                     rr, cc = r_idx + dr, c_idx + dc
                     max_r = max(max_r, rr + 1)
                     max_c = max(max_c, cc + 1)
+                    grid[(rr, cc)] = text if (dr == 0 and dc == 0) else ""
