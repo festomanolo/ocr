@@ -18,3 +18,8 @@ import pymupdf as fitz  # noqa: E402
 from ocrmd import layout, pdf  # noqa: E402
 
 
+def words(s: str):
+    return re.findall(r"[A-Za-z0-9]+", s.lower())
+
+
+def main():
