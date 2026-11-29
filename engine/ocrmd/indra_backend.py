@@ -249,3 +249,4 @@ def _geometric_table_rows(lines: Sequence[Line]) -> List[List[str]]:
         cy = (ln.bbox[1] + ln.bbox[3]) / 2
         if row_groups and abs(cy - np.mean([(x.bbox[1] + x.bbox[3]) / 2 for x in row_groups[-1]])) < 0.55 * med_h:
             row_groups[-1].append(ln)
+        else:
