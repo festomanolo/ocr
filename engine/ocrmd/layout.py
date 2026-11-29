@@ -366,7 +366,8 @@ def esc(text: str) -> str:
         out.append(m.group(0))
         pos = m.end()
     if pos < len(text):
-    return _ESC.sub(r"\\\1", text)
+        out.append(_ESC.sub(r"\\\1", text[pos:]))
+    return "".join(out)
 
 
 def fmt_spans(spans: Sequence[Span]) -> str:
