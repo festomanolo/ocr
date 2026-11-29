@@ -198,3 +198,4 @@ class _TableHTMLParser(HTMLParser):
             self.rows[-1].append((self._colspan, self._rowspan, text))
             self._in_cell = False
             self._buf = []
+
