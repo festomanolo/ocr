@@ -372,3 +372,4 @@ def ocr_page_image(
     iblocks = [b for b in (getattr(ipage, "blocks", []) or []) if b.get("label") != "Picture"]
     text_blocks: List[Block] = []
     table_blocks: List[Block] = []
+    block_seq: Dict[int, int] = {}
