@@ -423,3 +423,5 @@ def ocr_page_image(
             ]
             if lines_obj:
                 bbox = (
+                    min(l.bbox[0] for l in lines_obj),
+                    min(l.bbox[1] for l in lines_obj),
