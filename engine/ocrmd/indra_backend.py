@@ -64,3 +64,5 @@ def local_model_dir() -> Optional[Path]:
             (p / "rec.onnx").exists() or (p / "rec.int8.onnx").exists()
         ):
             return p
+    return None
+
