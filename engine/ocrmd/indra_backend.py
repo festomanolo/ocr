@@ -288,3 +288,5 @@ def ocr_page_image(
     #    so page dimensions, line boxes, and cropped figures are all upright.
     rot = int(getattr(ipage, "rotation", 0) or 0)
     k = (rot // 90) % 4 if rot % 90 == 0 else 0
+    if k:
+        gray_pil = Image.fromarray(np.ascontiguousarray(np.rot90(gray_np, -k)))
