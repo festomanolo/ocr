@@ -204,3 +204,4 @@ class _TableHTMLParser(HTMLParser):
             self._buf.append(data)
 
 
+def html_table_to_rows(table_html: str) -> List[List[str]]:
