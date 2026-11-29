@@ -13,3 +13,8 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "engine"))
+
+import pymupdf as fitz  # noqa: E402
+from ocrmd import layout, pdf  # noqa: E402
+
+
