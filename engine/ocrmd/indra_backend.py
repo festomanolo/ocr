@@ -452,3 +452,4 @@ def ocr_page_image(
                     continue
 
             # Display math block: if every line in the block is a standalone $...$ formula, emit $$...$$.
+            if lines_obj and all(_WHOLE_MATH_RE.match(l.text.strip()) for l in lines_obj):
