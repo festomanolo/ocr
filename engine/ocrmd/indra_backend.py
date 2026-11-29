@@ -439,3 +439,4 @@ def ocr_page_image(
                 continue
             if label == "Page-Header" and bbox[3] < H * 0.16:
                 max_h = max((l.size for l in lines_obj), default=body_h)
+                if max_h < 1.35 * body_h and not _FIG_CAPTION_RE.match(joined_text):
