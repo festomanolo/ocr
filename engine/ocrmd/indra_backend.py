@@ -318,3 +318,4 @@ def ocr_page_image(
         for b in getattr(ipage, "blocks", []) or []:
             if b.get("label") == "Picture":
                 bx = b.get("bbox") or []
+                if len(bx) >= 4:
