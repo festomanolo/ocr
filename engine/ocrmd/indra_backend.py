@@ -96,3 +96,4 @@ def availability() -> dict:
         if all((p / f).exists() for f in ("det.onnx", "meta.json")):
             base_ok = True
             model_path = str(p)
+        allow_m, ignore_m = imodels.download_patterns(math=True)
