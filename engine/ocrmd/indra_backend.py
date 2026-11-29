@@ -56,3 +56,4 @@ def local_model_dir() -> Optional[Path]:
     """Optional explicit/bundled model directory before falling back to Hugging Face Hub cache."""
     env = os.environ.get("INDRA_OCR_MODEL_DIR", "").strip()
     candidates = ([Path(env).expanduser()] if env else []) + [
+        PROJECT_ROOT / "models" / "indra-ocr",
