@@ -261,3 +261,5 @@ def _geometric_table_rows(lines: Sequence[Line]) -> List[List[str]]:
 
 # ── Page conversion (PIL RGB → layout.Page) ─────────────────────────────────
 def ocr_page_image(
+    rgb: Image.Image,
+    number: int,
