@@ -406,3 +406,4 @@ def ocr_page_image(
             line_ids = assigned.get(bi, [])
             is_table_label = label == "Table"
             raw_table_html = ""
+            if is_table_label and table_cursor < len(html_tables):
