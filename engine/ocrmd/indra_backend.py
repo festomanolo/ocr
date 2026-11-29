@@ -28,3 +28,4 @@ from .tess import OcrUnavailable
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 APP_SUPPORT = Path.home() / "Library" / "Application Support" / "OCR Studio" / "models" / "indra-ocr"
+
