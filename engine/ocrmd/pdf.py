@@ -663,6 +663,29 @@ def convert_pdf(path: str, out_dir: str, opts: Options, progress: Progress = lam
                     counters["figures"] += local["figures"]
                     counters["tables"] += local["tables"]
                     pages[n] = pg
+                    tick(n, "ocr", pg)
+        else:
+            render_lock = threading.Lock()               # PyMuPDF documents are not thread-safe
+            with tempfile.TemporaryDirectory(prefix="ocrmd-") as tmp:
+                def work(n: int) -> Page:
+                    with lock:
+                        progress({"event": "page_start", "page": n})
+                    with render_lock:
+                        dpi = render_dpi(doc[n - 1], opts, engine_name="tesseract")
+                        pix = doc[n - 1].get_pixmap(dpi=dpi, alpha=False)
+                        rgb = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+                    local = {"figures": 0, "tables": 0}
+                    if imaging.is_blank(rgb):                  # nothing to read: skip the slow part
+                        pg = Page(n, rgb.width, rgb.height, "ocr", notes=["blank"])
+                    else:
+                        pg = ocr_page_image(rgb, n, fig_dir, tmp, replace_dpi(opts, dpi), lang, local)
+                    with lock:
+                        counters["figures"] += local["figures"]
+                    tick(n, "ocr", pg)
+                    return pg
+                with ThreadPoolExecutor(max_workers=max(1, opts.workers)) as pool:
+                    for n, pg in zip(ocr_list, pool.map(work, ocr_list)):
+                        pages[n] = pg
 
     ordered = [pages[n] for n in wanted]
     result.pages = ordered
@@ -677,7 +700,7 @@ def convert_pdf(path: str, out_dir: str, opts: Options, progress: Progress = lam
 
 
 def convert_image(path: str, out_dir: str, opts: Options, progress: Progress = lambda e: None) -> Result:
-    """A single scanned image (png/jpg/tiff/…) is treated as one scanned page."""
+    """A single scanned image (png/jpg/tiff/…) is treated as one scanned page (or N frames for TIFF)."""
     fig_dir = os.path.join(out_dir, "figures")
     os.makedirs(fig_dir, exist_ok=True)
     lang = tess.resolve_lang(opts.lang)
