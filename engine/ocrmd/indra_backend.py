@@ -244,3 +244,4 @@ def _geometric_table_rows(lines: Sequence[Line]) -> List[List[str]]:
         return []
     med_h = float(np.median([max(1.0, l.bbox[3] - l.bbox[1]) for l in lines]))
     by_y = sorted(lines, key=lambda l: ((l.bbox[1] + l.bbox[3]) / 2, l.bbox[0]))
+    row_groups: List[List[Line]] = []
