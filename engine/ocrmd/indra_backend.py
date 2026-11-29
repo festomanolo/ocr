@@ -186,3 +186,5 @@ class _TableHTMLParser(HTMLParser):
             try:
                 self._rowspan = max(1, min(64, int(amap.get("rowspan", "1") or "1")))
             except ValueError:
+                self._rowspan = 1
+        elif t == "br" and self._in_cell:
