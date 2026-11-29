@@ -36,6 +36,9 @@ struct GeneralSettings: View {
     var body: some View {
         Form {
             Section("Recognition") {
+                Picker("OCR engine", selection: $ocrEngine) {
+                    ForEach(OCREngineChoice.allCases) { Text($0.title).tag($0.rawValue) }
+                }
                 Picker("Run OCR on", selection: $ocrMode) {
                     ForEach(OCRMode.allCases) { Text($0.title).tag($0.rawValue) }
                 }
@@ -45,8 +48,14 @@ struct GeneralSettings: View {
                     Text("400 dpi — small print").tag(400)
                 }
                 Toggle("Match each scan's real resolution (faster)", isOn: $autoDPI)
-                Toggle("Straighten tilted pages and even out lighting", isOn: $deskew)
-                languagePicker
+                Toggle("Straighten tilted/rotated pages and even out lighting", isOn: $deskew)
+                if ocrEngine != OCREngineChoice.tesseract.rawValue {
+                    Toggle("Recognize math formulas as LaTeX ($...$)", isOn: $ocrMath)
+                    Text("Indra ONNX automatically detects 80+ languages (English, Swahili, European, CJK, Arabic, Indic…), sideways pages, scanned tables, and handwriting.")
+                        .font(.caption).foregroundStyle(.secondary)
+                } else {
+                    languagePicker
+                }
             }
             Section {
                 Picker("Pages at once", selection: $workers) {
