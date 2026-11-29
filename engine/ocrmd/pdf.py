@@ -544,9 +544,18 @@ def convert_pdf(path: str, out_dir: str, opts: Options, progress: Progress = lam
     kinds = {n: ("ocr" if needs_ocr(doc[n - 1], opts.ocr) else "text") for n in wanted}
     ocr_list = [n for n in wanted if kinds[n] == "ocr"]
     lang = opts.lang
+    engine_name = ""
+    indra_model_path: Optional[str] = None
     if ocr_list:
-        lang = tess.resolve_lang(opts.lang)          # raises OcrUnavailable with install hint
+        engine_name = resolve_ocr_engine(opts.ocr_engine)
+        if engine_name == "indra":
+            indra_model_path = indra_backend.ensure_models(math=opts.math)
+            lang = "multi+math" if opts.math else "multi"
+        else:
+            lang = tess.resolve_lang(opts.lang)          # raises OcrUnavailable with install hint
 
+    active_workers = min(opts.workers, max(1, len(ocr_list)), _max_ram_workers()) if engine_name == "indra" \
+        else min(opts.workers, max(1, len(ocr_list)))
     progress({"event": "start", "total": len(wanted), "pages": wanted, "ocr_pages": ocr_list,
               "lang": lang if ocr_list else "", "workers": min(opts.workers, max(1, len(ocr_list)))})
     result = Result()
