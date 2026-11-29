@@ -230,3 +230,4 @@ def html_table_to_rows(table_html: str) -> List[List[str]]:
 
     if max_c == 0:
         return []
+    out: List[List[str]] = []
