@@ -317,3 +317,4 @@ def ocr_page_image(
         page_area = float(max(1, W * H))
         for b in getattr(ipage, "blocks", []) or []:
             if b.get("label") == "Picture":
+                bx = b.get("bbox") or []
