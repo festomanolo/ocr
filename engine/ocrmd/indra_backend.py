@@ -32,3 +32,4 @@ APP_SUPPORT = Path.home() / "Library" / "Application Support" / "OCR Studio" / "
 _TABLE_RE = re.compile(r"<table\b[^>]*>.*?</table>", re.IGNORECASE | re.DOTALL)
 _FIG_CAPTION_RE = re.compile(r"^\s*(fig(?:ure)?|chart|diagram|plate|picture|illustration|photo)\.?\s*[\dIVX]+",
                              re.IGNORECASE)
+_WHOLE_MATH_RE = re.compile(r"^\$[^$\n]+\$$")
