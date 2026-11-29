@@ -22,7 +22,8 @@ engine/ocrmd/
   cli.py        entry point (python -m ocrmd), JSON progress events, report.json, preview HTML
   pdf.py        page pipeline: classify page (incl. broken-ToUnicode check) → text layer (PyMuPDF) or OCR
                 (Indra ONNX default via CLI/app, Tesseract fallback) → Page model; multi-process parallel pools
-                parallel text extraction (spawned processes) and parallel OCR (threads); figures; vision hook
+  indra_backend.py  Indra ONNX hybrid wrapper (Sphere lighting flatten + in-memory OrtOCR, 360°/45° orient,
+                HTML→Markdown scanned tables, inline/display LaTeX math, OrderNet layout + colour figure crops)
   layout.py     Page/Block/Line model, reading order (column detection), headings, lists, tables→Markdown,
                 running header/footer removal, hyphen repair (Vocab + /usr/share/dict), assemble()
   imaging.py    clean_image (lighting flatten + deskew), figure-region detection for scans, blank-page test
