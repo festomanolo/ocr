@@ -205,3 +205,4 @@ class _TableHTMLParser(HTMLParser):
 
 
 def html_table_to_rows(table_html: str) -> List[List[str]]:
+    """Converts an Indra <table>...</table> HTML snippet into rectangular string rows for layout.render_table."""
