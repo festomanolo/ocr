@@ -210,3 +210,4 @@ def html_table_to_rows(table_html: str) -> List[List[str]]:
     parser.feed(table_html)
     parser.close()
     if not parser.rows:
+        return []
