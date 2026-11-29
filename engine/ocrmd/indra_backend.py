@@ -345,3 +345,4 @@ def ocr_page_image(
             figure_blocks.append(
                 Block("figure", tuple(float(v) for v in box), image=f"figures/{name}", alt=f"Figure on page {number}")
             )
+
