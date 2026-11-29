@@ -285,3 +285,4 @@ def ocr_page_image(
     )
 
     # 2. If Indra rotated a sideways/upside-down scan (90/180/270°), rotate gray & colour images to match
+    #    so page dimensions, line boxes, and cropped figures are all upright.
