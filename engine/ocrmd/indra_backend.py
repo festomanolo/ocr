@@ -59,3 +59,4 @@ def local_model_dir() -> Optional[Path]:
         PROJECT_ROOT / "models" / "indra-ocr",
         APP_SUPPORT,
     ]
+    for p in candidates:
