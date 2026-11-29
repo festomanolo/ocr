@@ -83,3 +83,4 @@ def availability() -> dict:
             "models_cached": True,
             "math_cached": has_math,
             "model_dir": str(loc),
+        }
