@@ -35,3 +35,4 @@ _FIG_CAPTION_RE = re.compile(r"^\s*(fig(?:ure)?|chart|diagram|plate|picture|illu
 _WHOLE_MATH_RE = re.compile(r"^\$[^$\n]+\$$")
 
 # OrtOCR mutates per-call scratch fields (_pic, _prob, _det_in, _page_rtl, math.accepted) on self,
+# so each cached instance carries its own lock for thread safety when used inside one process.
